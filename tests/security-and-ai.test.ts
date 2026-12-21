@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   extractWorkloadsWithGroq,
+  isIntakeModelSupported,
   parseAndValidateIntakeJson,
 } from "@/lib/ai/groq-client";
 import {
   calculateWorstCaseRequestCostUsd,
+  MAX_INTAKE_INPUT_TOKENS_WORST_CASE,
   getConfiguredDailyBudgetUsd,
   reserveDailyLlmBudget,
   type BudgetStore,
 } from "@/lib/security/llm-budget";
+import { INTAKE_SYSTEM_PROMPT, buildIntakeUserPrompt } from "@/lib/ai/prompts";
 import { sanitizeWorkloadsForPublicReport } from "@/lib/security/sanitize";
 import type { WorkloadInput } from "@/types";
 
@@ -124,6 +127,21 @@ describe("AI Intake Parsing & Graceful Fallback", () => {
 });
 
 describe("Daily LLM Budget Safety & Concurrency", () => {
+  it("allowlists only priced Groq intake models and reserves the full prompt bound", () => {
+    const original = process.env.GROQ_MODEL;
+    try {
+      process.env.GROQ_MODEL = "llama-3.3-70b-versatile";
+      expect(isIntakeModelSupported()).toBe(false);
+      process.env.GROQ_MODEL = "openai/gpt-oss-20b";
+      expect(isIntakeModelSupported()).toBe(true);
+      expect(Buffer.byteLength(INTAKE_SYSTEM_PROMPT, "utf8") + Buffer.byteLength(buildIntakeUserPrompt("界".repeat(2000)), "utf8") + 1024).toBeLessThanOrEqual(MAX_INTAKE_INPUT_TOKENS_WORST_CASE);
+      expect(calculateWorstCaseRequestCostUsd()).toBeGreaterThanOrEqual(0.028672);
+    } finally {
+      if (original === undefined) delete process.env.GROQ_MODEL;
+      else process.env.GROQ_MODEL = original;
+    }
+  });
+
   it("never permits configured daily budget above the $5.00 hard ceiling", () => {
     const orig = process.env.LLM_DAILY_BUDGET_USD;
     process.env.LLM_DAILY_BUDGET_USD = "99.00";
@@ -190,7 +208,7 @@ describe("Daily LLM Budget Safety & Concurrency", () => {
 });
 
 describe("Public Report Privacy Sanitization", () => {
-  it("strips accidental emails and internal URLs from workload labels before saving public reports", () => {
+  it("removes caller-supplied workload names and IDs before saving public reports", () => {
     const workloads: WorkloadInput[] = [
       {
         id: "w-1",
@@ -210,7 +228,9 @@ describe("Public Report Privacy Sanitization", () => {
     const sanitized = sanitizeWorkloadsForPublicReport(workloads);
     expect(sanitized[0]!.name).not.toContain("alice@secretcorp.com");
     expect(sanitized[0]!.name).not.toContain("https://internal.corp/admin");
-    expect(sanitized[0]!.name).toContain("[redacted]");
-    expect(sanitized[0]!.name).toContain("[link]");
+    expect(sanitized[0]!.name).toBe("Customer / Assistant Chat 1");
+    expect(sanitized[0]!.id).toBe("workload-1");
+    expect(workloads[0]!.name).toContain("alice@secretcorp.com");
   });
 });
+

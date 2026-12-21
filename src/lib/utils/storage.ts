@@ -12,7 +12,7 @@ export function createEmptyWorkload(index = 1): WorkloadInput {
         : `wl-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     name: `LLM Workload ${index}`,
     provider: "openai",
-    modelId: "gpt-4o",
+    modelId: "gpt-6-luna",
     requestsPerMonth: 50_000,
     avgInputTokens: 2_000,
     avgOutputTokens: 400,

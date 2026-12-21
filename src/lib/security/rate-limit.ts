@@ -4,11 +4,15 @@ import { getSupabaseAdmin } from "@/lib/database/supabase";
 const FALLBACK_DEV_SALT = crypto.randomBytes(16).toString("hex");
 
 export function extractClientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for");
+  // Vercel sets this trusted header at the edge. On other hosts configure trusted proxy headers.
+  const forwarded = process.env.VERCEL === "1"
+    ? headers.get("x-vercel-forwarded-for")
+    : headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
     if (first) return first;
   }
+  if (process.env.VERCEL === "1") return "unknown-client";
   const realIp = headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
   return "127.0.0.1";
@@ -40,6 +44,10 @@ export async function checkPersistentRateLimit(options: {
   maxRequests: number;
   failClosedWhenUnavailable: boolean;
 }): Promise<RateLimitCheckResult> {
+  // A stable deployment-wide salt is required for consistent counters across instances.
+  if (process.env.NODE_ENV === "production" && !process.env.RATE_LIMIT_SECRET) {
+    return { allowed: false, remaining: 0, unavailable: true };
+  }
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return {

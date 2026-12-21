@@ -64,6 +64,7 @@ export function AiIntakePanel({ onApplyReviewedWorkloads }: AiIntakePanelProps) 
   async function handleExtract(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
+    setDrafts(null);
 
     if (description.trim().length < 10) {
       setErrorMsg(
@@ -322,7 +323,7 @@ export function AiIntakePanel({ onApplyReviewedWorkloads }: AiIntakePanelProps) 
                       >
                         {providerModels.map((m) => (
                           <option key={m.id} value={m.id}>
-                            {m.displayName}
+                            {m.displayName}{m.availabilityStatus !== "ga" ? " (historical baseline only)" : ""}
                           </option>
                         ))}
                       </select>

@@ -1,6 +1,5 @@
 import {
   PRICING_CATALOG_VERSION,
-  PRICING_VERIFIED_DATE,
   getModelById,
 } from "@/data/models";
 import { QUALITY_TIER_LABELS, TASK_LABELS } from "@/data/quality-tiers";
@@ -28,6 +27,9 @@ function buildReasonSentence(
     return "Zero monthly requests entered; add traffic volume to calculate potential LLM cost savings.";
   }
   if (best.strategy === "keep_current") {
+    if (currentModel.availabilityStatus !== "ga") {
+      return "No cheaper eligible option was found at the modeled historical baseline rates; verify your contract and migration options.";
+    }
     return `${currentModel.displayName} is already the most cost-effective verified option meeting your ${QUALITY_TIER_LABELS[currentModel.taskTiers[workload.taskType]].toLowerCase()} quality requirement for ${TASK_LABELS[workload.taskType].toLowerCase()}.`;
   }
   if (best.strategy === "pricing_levers_only") {
@@ -39,7 +41,7 @@ function buildReasonSentence(
   if (best.strategy === "partial_routing" && best.routingTargetModel) {
     return `Route ${best.routingSplitPct}% of routine ${TASK_LABELS[workload.taskType].toLowerCase()} requests to ${best.routingTargetModel.displayName} while keeping complex turns on ${currentModel.displayName}.`;
   }
-  return `Switch to ${best.recommendedModel.displayName} (${QUALITY_TIER_LABELS[best.recommendedModel.taskTiers[workload.taskType]]} tier for ${TASK_LABELS[workload.taskType].toLowerCase()})${best.promptCachingSavings > 0 || best.batchPricingSavings > 0 ? " combined with eligible caching/batching" : ""} to cut spend without violating quality constraints.`;
+  return `Switch to ${best.recommendedModel.displayName} (${QUALITY_TIER_LABELS[best.recommendedModel.taskTiers[workload.taskType]]} tier for ${TASK_LABELS[workload.taskType].toLowerCase()})${best.promptCachingSavings > 0 || best.batchPricingSavings > 0 ? " combined with eligible caching/batching" : ""} to cut estimated spend while meeting the modeled quality tier; validate on representative tasks.`;
 }
 
 /**
@@ -274,7 +276,10 @@ export function optimizeWorkload(
       winningCandidate,
       currentMonthlyCost,
     ),
-    assumptionsApplied: winningCandidate.assumptionsApplied,
+    assumptionsApplied: [
+      ...(currentModel.availabilityStatus !== "ga" ? ["Current model uses historical/contract baseline rates; confirm actual access and billing before acting on savings."] : []),
+      ...winningCandidate.assumptionsApplied,
+    ],
     topThreeAlternatives,
   };
 }
@@ -327,7 +332,7 @@ export function optimizeWorkloads(
     (totalMonthlySavings + totalMeterlineAdditionalMonthlySavings) * 12;
 
   const ctaTier: AggregatedOptimizationReport["ctaTier"] =
-    totalMonthlySavings >= 1000
+    totalMonthlySavings > 1000
       ? "high_savings"
       : totalMonthlySavings < 50
         ? "low_savings"
@@ -347,7 +352,7 @@ export function optimizeWorkloads(
     totalMeterlineAnnualSavings,
     workloads: results,
     globalAssumptions: [
-      `All list prices sourced from official provider rate cards verified on ${PRICING_VERIFIED_DATE} (catalog ${PRICING_CATALOG_VERSION}).`,
+      `Catalog ${PRICING_CATALOG_VERSION}: see Pricing Sources for per-model dates and historical baseline limitations. Annual estimates are projections, not guarantees.`,
       "Optimization levers are evaluated along mutually compatible scenario paths (Downgrade or Routing -> Prompt Caching -> Batch API) so savings are never double-counted.",
       "Prompt caching assumes volume-scaled hit rates (85% at >=5k req/mo, 65% at 500–4,999 req/mo, 25% at 60–499 req/mo, 0% below 60 req/mo) when prefix length meets provider minimums.",
       "Quality recommendations are directional estimates; always validate target models on a representative evaluation set before switching production traffic.",

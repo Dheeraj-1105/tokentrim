@@ -16,7 +16,7 @@ export function evaluatePartialRoutingStrategy(
   currentModel: ModelCatalogEntry,
   workload: WorkloadInput,
 ): StrategyCandidate | null {
-  if (workload.requestsPerMonth <= 0) {
+  if (workload.requestsPerMonth <= 0 || currentModel.availabilityStatus !== "ga") {
     return null;
   }
 

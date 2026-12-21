@@ -345,7 +345,7 @@ export function WorkloadOptimizerClient() {
                     >
                       {providerModels.map((m) => (
                         <option key={m.id} value={m.id}>
-                          {m.displayName} ({m.tierLabel})
+                          {m.displayName} ({m.availabilityStatus === "ga" ? m.tierLabel : "Historical baseline only"})
                         </option>
                       ))}
                     </select>

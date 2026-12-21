@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { extractWorkloadsWithGroq, isGroqConfigured } from "@/lib/ai/groq-client";
+import { extractWorkloadsWithGroq, isGroqConfigured, isIntakeModelSupported } from "@/lib/ai/groq-client";
 import {
   calculateActualRequestCostUsd,
+  getUtcDateString,
   reconcileDailyLlmBudget,
   reserveDailyLlmBudget,
 } from "@/lib/security/llm-budget";
@@ -53,12 +54,12 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isGroqConfigured()) {
+  if (!isGroqConfigured() || !isIntakeModelSupported()) {
     return NextResponse.json(
       {
         code: "not_configured",
         error:
-          "AI plain-English intake is disabled (missing GROQ_API_KEY). Use the manual workload form below.",
+          "AI plain-English intake is disabled (missing GROQ_API_KEY or unsupported GROQ_MODEL). Use the manual workload form below.",
       },
       { status: 503 },
     );
@@ -96,7 +97,8 @@ export async function POST(request: Request) {
   }
 
   // Atomically reserve worst-case request cost before calling Groq
-  const budget = await reserveDailyLlmBudget();
+  const usageDate = getUtcDateString();
+  const budget = await reserveDailyLlmBudget(undefined, usageDate);
   if (!budget.allowed) {
     const message =
       budget.reason === "budget_exhausted"
@@ -118,13 +120,15 @@ export async function POST(request: Request) {
   if (
     extraction.promptTokens !== undefined &&
     extraction.completionTokens !== undefined &&
-    (extraction.promptTokens > 0 || extraction.completionTokens > 0)
+    Number.isSafeInteger(extraction.promptTokens) &&
+    Number.isSafeInteger(extraction.completionTokens) &&
+    extraction.promptTokens > 0 && extraction.completionTokens >= 0
   ) {
     const actualUsd = calculateActualRequestCostUsd(
       extraction.promptTokens,
       extraction.completionTokens,
     );
-    await reconcileDailyLlmBudget(budget.reservedCostUsd, actualUsd);
+    await reconcileDailyLlmBudget(budget.reservedCostUsd, actualUsd, undefined, usageDate);
   }
 
   if (!extraction.ok) {

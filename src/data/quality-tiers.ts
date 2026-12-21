@@ -105,7 +105,9 @@ export function isModelEligibleForWorkload(
   avgInputTokens: number,
   avgOutputTokens: number,
 ): boolean {
-  if (avgInputTokens > model.contextWindow) {
+  if (model.availabilityStatus !== "ga" ||
+      avgInputTokens > (model.maxInputTokens ?? model.contextWindow) ||
+      avgInputTokens + avgOutputTokens > model.contextWindow) {
     return false;
   }
   if (avgOutputTokens > model.maxOutputTokens) {
@@ -128,7 +130,9 @@ export function isModelEligibleForRoutingTarget(
   avgInputTokens: number,
   avgOutputTokens: number,
 ): boolean {
-  if (avgInputTokens > model.contextWindow) {
+  if (model.availabilityStatus !== "ga" ||
+      avgInputTokens > (model.maxInputTokens ?? model.contextWindow) ||
+      avgInputTokens + avgOutputTokens > model.contextWindow) {
     return false;
   }
   if (avgOutputTokens > model.maxOutputTokens) {

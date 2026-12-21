@@ -3,10 +3,19 @@ import { getSupabaseAdmin } from "@/lib/database/supabase";
 import { checkPersistentRateLimit } from "@/lib/security/rate-limit";
 import { PriceAlertSchema } from "@/schemas/lead";
 
+const MAX_BODY_BYTES = 8_192;
+
 export async function POST(request: Request) {
+  if (Number(request.headers.get("content-length") || "0") > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Payload exceeds maximum allowed size." }, { status: 413 });
+  }
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Payload exceeds maximum allowed size." }, { status: 413 });
+    }
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON request body." },
@@ -38,8 +47,12 @@ export async function POST(request: Request) {
     headers: request.headers,
     windowSeconds: 60,
     maxRequests: 3,
-    failClosedWhenUnavailable: false,
+    failClosedWhenUnavailable: true,
   });
+
+  if (rateCheck.unavailable) {
+    return NextResponse.json({ error: "Persistent rate limiting is unavailable. Please try again later." }, { status: 503 });
+  }
 
   if (!rateCheck.allowed) {
     return NextResponse.json(

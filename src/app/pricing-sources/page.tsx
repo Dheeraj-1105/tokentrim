@@ -6,7 +6,6 @@ import { Navbar } from "@/components/shared/navbar";
 import {
   MODEL_CATALOG,
   PRICING_CATALOG_VERSION,
-  PRICING_VERIFIED_DATE,
   PROVIDER_META,
   getAllProviderIds,
   getModelsByProvider,
@@ -36,13 +35,7 @@ export default function PricingSourcesPage() {
               Verified Model Pricing Sources
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              All {MODEL_CATALOG.length} models in TokenTrim are sourced directly
-              from official provider pricing documentation, checked on{" "}
-              <time dateTime={PRICING_VERIFIED_DATE}>
-                {PRICING_VERIFIED_DATE}
-              </time>
-              . We never invent unsupported discounts or extrapolate unverified
-              cache rates.
+              Catalog of {MODEL_CATALOG.length} model entries, including current recommendations and historical baselines. Dates and sources are listed per model. Historical prices are illustrative, not live quotes.
             </p>
           </div>
           <Link
@@ -102,7 +95,7 @@ export default function PricingSourcesPage() {
                               {m.displayName}
                             </div>
                             <div className="font-mono text-[11px] text-slate-500">
-                              {m.id} &bull; {m.tierLabel}
+                              {m.id} &bull; {m.availabilityStatus === "ga" ? m.tierLabel : "Historical baseline only"}
                             </div>
                           </td>
                           <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums">
@@ -128,6 +121,10 @@ export default function PricingSourcesPage() {
                           </td>
                           <td className="px-6 py-3.5 text-xs text-slate-600">
                             {m.pricingLimitations}
+                            <div className="mt-1 text-[11px]">Catalog date: {m.dateVerified}</div>
+                            <div className="mt-1 flex flex-wrap gap-2">
+                              {m.sourceUrls.map((url, i) => <a key={url} href={url} target="_blank" rel="noreferrer" className="text-emerald-800 underline">Source {i + 1}</a>)}
+                            </div>
                           </td>
                         </tr>
                       ))}

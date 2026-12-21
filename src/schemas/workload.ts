@@ -76,6 +76,12 @@ export const WorkloadInputSchema = z
       });
       return;
     }
+    if (data.avgInputTokens > (model.maxInputTokens ?? model.contextWindow) || data.avgInputTokens + data.avgOutputTokens > model.contextWindow) {
+      ctx.addIssue({ code: "custom", path: ["avgInputTokens"], message: "Input and output exceed the selected model context limit" });
+    }
+    if (data.avgOutputTokens > model.maxOutputTokens) {
+      ctx.addIssue({ code: "custom", path: ["avgOutputTokens"], message: "Output exceeds the selected model output limit" });
+    }
     if (model.provider !== data.provider) {
       ctx.addIssue({
         code: "custom",

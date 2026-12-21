@@ -6,13 +6,13 @@ import { getSupabaseAdmin } from "@/lib/database/supabase";
  */
 export const HARD_DAILY_CEILING_USD = 5.0;
 export const DEFAULT_DAILY_BUDGET_USD = 4.5;
-export const MAX_INTAKE_OUTPUT_TOKENS = 1200;
-export const MAX_INTAKE_INPUT_TOKENS_WORST_CASE = 2200;
+export const MAX_INTAKE_OUTPUT_TOKENS = 4096;
+export const MAX_INTAKE_INPUT_TOKENS_WORST_CASE = 32768;
 
 /**
  * Conservative worst-case pricing for Groq JSON-capable intake models.
- * Even if GROQ_MODEL is swapped to a slightly pricier Groq model, this upper bound
- * protects the $5/day budget.
+ * Rates intentionally exceed both approved GPT-OSS Groq model rates.
+ * The intake client explicitly rejects unapproved models and disables retries.
  */
 const CONSERVATIVE_GROQ_INPUT_PER_MILLION = 0.75;
 const CONSERVATIVE_GROQ_OUTPUT_PER_MILLION = 1.0;
@@ -32,8 +32,8 @@ export function calculateWorstCaseRequestCostUsd(): number {
   const outputCost =
     (MAX_INTAKE_OUTPUT_TOKENS * CONSERVATIVE_GROQ_OUTPUT_PER_MILLION) /
     1_000_000;
-  // Minimum $0.003 reservation per request to account conservatively for retries/overhead
-  return Math.max(0.003, Number((inputCost + outputCost).toFixed(6)));
+  // Round upward so reservations never undercount the conservative estimate.
+  return Math.ceil((inputCost + outputCost) * 1_000_000) / 1_000_000;
 }
 
 export function calculateActualRequestCostUsd(
@@ -46,7 +46,7 @@ export function calculateActualRequestCostUsd(
   const outputCost =
     (Math.max(0, completionTokens) * CONSERVATIVE_GROQ_OUTPUT_PER_MILLION) /
     1_000_000;
-  return Number((inputCost + outputCost).toFixed(6));
+  return Math.ceil((inputCost + outputCost) * 1_000_000) / 1_000_000;
 }
 
 export function getUtcDateString(date = new Date()): string {

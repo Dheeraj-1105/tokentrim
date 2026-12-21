@@ -3,6 +3,7 @@ import { MODEL_CATALOG, getModelById } from "@/data/models";
 import {
   getMinimumRequiredTier,
   isModelEligibleForWorkload,
+  isModelEligibleForRoutingTarget,
 } from "@/data/quality-tiers";
 import { evaluateCachingAndBatching } from "@/lib/engine/batching";
 import { calculateSegmentCostWithCaching } from "@/lib/engine/caching";
@@ -138,7 +139,7 @@ describe("Deterministic Cost Engine — Quality Tiers & Model Eligibility", () =
     );
 
     const gpt5Nano = getModelById("gpt-5-nano")!;
-    const gpt5 = getModelById("gpt-5")!;
+    const gpt5 = getModelById("gpt-6.3-astra")!;
     const groq8b = getModelById("llama-3.1-8b-instant")!;
 
     // Economy model must be excluded when must_stay_frontier is requested
@@ -159,6 +160,26 @@ describe("Deterministic Cost Engine — Quality Tiers & Model Eligibility", () =
         200,
       ),
     ).toBe(false);
+  });
+
+  it("excludes non-GA targets and enforces combined context limits", () => {
+    const gated = getModelById("llama-3.1-8b-instant")!;
+    const historical = getModelById("gpt-5")!;
+    for (const model of [gated, historical]) {
+      expect(isModelEligibleForWorkload(model, "classification", "cheapest_that_works", 1000, 200)).toBe(false);
+      expect(isModelEligibleForRoutingTarget(model, "classification", "cheapest_that_works", 1000, 200)).toBe(false);
+    }
+    const available = getModelById("openai/gpt-oss-20b")!;
+    expect(isModelEligibleForWorkload(available, "classification", "cheapest_that_works", 130000, 2000)).toBe(false);
+    expect(isModelEligibleForWorkload(available, "classification", "cheapest_that_works", 1000, 200)).toBe(true);
+    expect(MODEL_CATALOG.filter(m => m.availabilityStatus === "ga").length).toBeGreaterThanOrEqual(18);
+  });
+
+  it("uses corrected Groq pricing and long-context GPT-6 rates", () => {
+    const groq = getModelById("openai/gpt-oss-20b")!;
+    expect(calculateBaseMonthlyCost(groq, { requestsPerMonth: 1000, avgInputTokens: 1000, avgOutputTokens: 1000 }).totalMonthlyCost).toBeCloseTo(0.53, 6);
+    const luna = getModelById("gpt-6-luna")!;
+    expect(calculateBaseMonthlyCost(luna, { requestsPerMonth: 1000, avgInputTokens: 300000, avgOutputTokens: 1000 }).totalMonthlyCost).toBeCloseTo(60.75, 6);
   });
 
   it("selects cheapest eligible alternative and populates top-three comparison", () => {

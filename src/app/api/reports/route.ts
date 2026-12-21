@@ -18,7 +18,11 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Payload exceeds maximum allowed size." }, { status: 413 });
+    }
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON request body." },
@@ -54,8 +58,12 @@ export async function POST(request: Request) {
     headers: request.headers,
     windowSeconds: 60,
     maxRequests: 15,
-    failClosedWhenUnavailable: false,
+    failClosedWhenUnavailable: true,
   });
+  if (rateCheck.unavailable) {
+    return NextResponse.json({ error: "Persistent rate limiting is unavailable. Please try again later." }, { status: 503 });
+  }
+
   if (!rateCheck.allowed) {
     return NextResponse.json(
       { error: "Too many report creation requests. Please wait a minute." },
@@ -81,6 +89,11 @@ export async function POST(request: Request) {
     .single();
 
   if (error || !data) {
+    console.error("REPORT SAVE ERROR:", {
+      code: error?.code,
+      message: error?.message,
+      hint: error?.hint,
+    });
     return NextResponse.json(
       { error: "Failed to persist report in database." },
       { status: 500 },

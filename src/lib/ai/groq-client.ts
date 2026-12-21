@@ -1,11 +1,16 @@
 import Groq from "groq-sdk";
 import { ExtractedIntakeResponseSchema } from "@/schemas/intake";
-import { MAX_INTAKE_OUTPUT_TOKENS } from "@/lib/security/llm-budget";
+import { MAX_INTAKE_OUTPUT_TOKENS, MAX_INTAKE_INPUT_TOKENS_WORST_CASE } from "@/lib/security/llm-budget";
 import type { ExtractedWorkloadDraft } from "@/types";
 import { INTAKE_SYSTEM_PROMPT, buildIntakeUserPrompt } from "./prompts";
 
-const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
 const INTAKE_TIMEOUT_MS = 10_000;
+const ALLOWED_INTAKE_MODELS = new Set(["openai/gpt-oss-20b", "openai/gpt-oss-120b"]);
+
+export function isIntakeModelSupported(): boolean {
+  return ALLOWED_INTAKE_MODELS.has(process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL);
+}
 
 export function isGroqConfigured(): boolean {
   return Boolean(process.env.GROQ_API_KEY);
@@ -14,18 +19,18 @@ export function isGroqConfigured(): boolean {
 export interface GroqExtractionSuccess {
   ok: true;
   workloads: ExtractedWorkloadDraft[];
-  promptTokens: number;
-  completionTokens: number;
+  promptTokens?: number;
+  completionTokens?: number;
 }
 
 export interface GroqExtractionFailure {
   ok: false;
   code:
-    | "not_configured"
-    | "timeout"
-    | "invalid_json"
-    | "schema_validation_failed"
-    | "api_error";
+  | "not_configured"
+  | "timeout"
+  | "invalid_json"
+  | "schema_validation_failed"
+  | "api_error";
   message: string;
   promptTokens?: number;
   completionTokens?: number;
@@ -43,10 +48,10 @@ export type GroqExtractionResult =
 export function parseAndValidateIntakeJson(rawContent: string):
   | { ok: true; workloads: ExtractedWorkloadDraft[] }
   | {
-      ok: false;
-      code: "invalid_json" | "schema_validation_failed";
-      message: string;
-    } {
+    ok: false;
+    code: "invalid_json" | "schema_validation_failed";
+    message: string;
+  } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawContent);
@@ -86,7 +91,15 @@ export async function extractWorkloadsWithGroq(
   }
 
   const model = process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL;
-  const groq = new Groq({ apiKey });
+  if (!isIntakeModelSupported()) {
+    return { ok: false, code: "not_configured", message: "AI intake model is not approved for the cost guard. Please use the manual form." };
+  }
+  const userPrompt = buildIntakeUserPrompt(description);
+  // UTF-8 bytes give a conservative text token bound, plus message framing overhead.
+  if (Buffer.byteLength(INTAKE_SYSTEM_PROMPT, "utf8") + Buffer.byteLength(userPrompt, "utf8") + 1024 > MAX_INTAKE_INPUT_TOKENS_WORST_CASE) {
+    return { ok: false, code: "api_error", message: "Description is too large for safe AI extraction; please use manual entry." };
+  }
+  const groq = new Groq({ apiKey, maxRetries: 0 });
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), INTAKE_TIMEOUT_MS);
 
@@ -95,19 +108,20 @@ export async function extractWorkloadsWithGroq(
       {
         model,
         temperature: 0.1,
-        max_tokens: MAX_INTAKE_OUTPUT_TOKENS,
+        reasoning_effort: "low",
+        max_completion_tokens: MAX_INTAKE_OUTPUT_TOKENS,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: INTAKE_SYSTEM_PROMPT },
-          { role: "user", content: buildIntakeUserPrompt(description) },
+          { role: "user", content: userPrompt },
         ],
       },
       { signal: controller.signal },
     );
 
     const content = completion.choices[0]?.message?.content ?? "";
-    const promptTokens = completion.usage?.prompt_tokens ?? 0;
-    const completionTokens = completion.usage?.completion_tokens ?? 0;
+    const promptTokens = completion.usage?.prompt_tokens;
+    const completionTokens = completion.usage?.completion_tokens;
 
     const validated = parseAndValidateIntakeJson(content);
     if (!validated.ok) {
@@ -125,6 +139,22 @@ export async function extractWorkloadsWithGroq(
       completionTokens,
     };
   } catch (err) {
+    const error = err as {
+      message?: string;
+      status?: number;
+      error?: {
+        error?: {
+          message?: string;
+          code?: string;
+        };
+      };
+    };
+
+    console.error("GROQ ERROR:", {
+      status: error.status,
+      code: error.error?.error?.code,
+      message: error.error?.error?.message ?? error.message,
+    });
     if (err instanceof Error && err.name === "AbortError") {
       return {
         ok: false,

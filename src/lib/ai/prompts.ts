@@ -1,7 +1,7 @@
 import { MODEL_CATALOG } from "@/data/models";
 
 const CATALOG_REFERENCE_LINES = MODEL_CATALOG.map(
-  (m) => `- provider="${m.provider}", modelId="${m.id}" (${m.displayName})`,
+  (m) => `- provider="${m.provider}", modelId="${m.id}" (${m.displayName}${m.availabilityStatus !== "ga" ? "; historical baseline only" : ""})`,
 ).join("\n");
 
 /**
@@ -18,17 +18,18 @@ ALLOWED PROVIDER AND MODEL IDENTIFIERS (must match exact strings):
 ${CATALOG_REFERENCE_LINES}
 
 COMMON ALIAS MAPPING RULES:
-- "GPT-4", "GPT-4-class", "ChatGPT", "GPT-4o" -> provider="openai", modelId="gpt-4o" (mark modelId as "inferred" unless "gpt-4o" was explicitly named)
+- "GPT-4", "GPT-4-class", "GPT-4o" -> provider="openai", modelId="gpt-4o" (mark modelId as "inferred" unless "gpt-4o" was explicitly named)
+- "ChatGPT" without a model -> provider="openai", modelId="gpt-6-luna" (uncertain; verify actual API model).
 - "GPT-5" -> provider="openai", modelId="gpt-5"
 - "Claude Sonnet", "Sonnet" -> provider="anthropic", modelId="claude-sonnet-5-5"
 - "Claude Opus", "Opus" -> provider="anthropic", modelId="claude-opus-5-5"
 - "Claude Haiku", "Haiku" -> provider="anthropic", modelId="claude-haiku-5-5"
-- "Gemini Pro" -> provider="gemini", modelId="gemini-2.5-pro"
-- "Gemini Flash" -> provider="gemini", modelId="gemini-2.5-flash"
+- "Gemini Pro" without a version -> provider="gemini", modelId="gemini-3.8-flash" (uncertain; verify actual model).
+- "Gemini Flash" (without version) -> provider="gemini", modelId="gemini-3.8-flash" (inferred)
 - "Llama 70B", "Llama 3" -> provider="groq", modelId="llama-3.3-70b-versatile"
 - "Llama 8B" -> provider="groq", modelId="llama-3.1-8b-instant"
 - "DeepSeek" -> provider="deepseek", modelId="deepseek-v4-pro"
-- If no model is mentioned at all, default to provider="openai", modelId="gpt-4o" and mark both as "uncertain".
+- If no model is mentioned, preserve any explicitly named provider and select an available model from that provider as uncertain. Models marked historical baseline are only for explicitly described existing workloads. If neither is mentioned, default to provider="openai", modelId="gpt-6-luna", both uncertain.
 
 ALLOWED TASK TYPES:
 - "chat"
@@ -42,6 +43,14 @@ ALLOWED QUALITY REQUIREMENTS:
 - "must_stay_frontier"
 - "good_enough"
 - "cheapest_that_works"
+
+PRIORITY RULES (apply before every heuristic):
+- Explicit numerical values ALWAYS override defaults and inference. Never change an explicit percentage, volume or token count.
+- Example: "2,000 input tokens, 500 output tokens, 40% repeated system prompts" means exactly avgInputTokens=2000, avgOutputTokens=500, repeatedPrefixPct=40; all three fieldSources are "provided". Never substitute 55 for 40.
+- Assign values separately to each distinct workload; do not copy numbers or provider/model from another workload unless explicitly shared.
+- If token counts, quality preference, model or request volume are missing, use the relevant default and label it "uncertain". Do not label guesses "provided".
+- A contextual clue may justify "inferred" (e.g. nightly job can wait 24h -> 100 batch); an explicit batch percentage overrides this.
+- Check the final JSON against the original description before returning it.
 
 DEFAULT INFERENCE HEURISTICS WHEN NOT SPECIFIED:
 - Chatbot / support: avgInputTokens=2000, avgOutputTokens=400, qualityRequirement="good_enough"
@@ -72,7 +81,7 @@ OUTPUT JSON SHAPE (return ONLY raw JSON matching this exact object):
       "avgOutputTokens": 400,
       "taskType": "chat|classification|summarization|code_generation|rag_qa|agentic",
       "qualityRequirement": "must_stay_frontier|good_enough|cheapest_that_works",
-      "repeatedPrefixPct": 55,
+      "repeatedPrefixPct": 40,
       "batchEligiblePct": 0,
       "fieldSources": {
         "provider": "provided|inferred|uncertain",

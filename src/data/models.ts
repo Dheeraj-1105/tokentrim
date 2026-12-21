@@ -1,6 +1,6 @@
 import type { ModelCatalogEntry, ProviderId } from "@/types";
 
-export const PRICING_CATALOG_VERSION = "2026-12-19.v1";
+export const PRICING_CATALOG_VERSION = "2026-12-20.v2";
 export const PRICING_VERIFIED_DATE = "2026-12-19";
 
 export const PROVIDER_META: Record<
@@ -17,7 +17,7 @@ export const PROVIDER_META: Record<
     shortName: "OpenAI",
     officialPricingUrl: "https://openai.com/api/pricing/",
     notes:
-      "Automatic prompt caching activates at >=1,024 prefix tokens in 128-token increments. Batch API provides 50% off standard rates (24h window).",
+      "Current GPT-6 models: 1,024-token minimum cache prefix; 30-minute cache writes and 50% Batch pricing. Long context above 272K input has higher rates. Older models are historical baselines.",
   },
   anthropic: {
     name: "Anthropic",
@@ -31,7 +31,7 @@ export const PROVIDER_META: Record<
     shortName: "Gemini",
     officialPricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
     notes:
-      "Gemini 2.5 Pro scales rates above 200K input tokens. Explicit context caching incurs $1.00/1M tokens/hour storage; Batch API offers 50% off.",
+      "Gemini 2.5 access is limited to existing projects. Current Flash rates are modeled with the announced January 2027 rates where applicable, conservatively; Batch offers 50% off.",
   },
   mistral: {
     name: "Mistral AI",
@@ -57,6 +57,306 @@ export const PROVIDER_META: Record<
 };
 
 export const MODEL_CATALOG: ModelCatalogEntry[] = [
+  // Current self-serve replacements (verified 2026-12-20).
+  {
+    "id": "gpt-6.3-astra",
+    "displayName": "GPT-6.3 Astra",
+    "provider": "openai",
+    "providerName": "OpenAI",
+    "tierLabel": "Flagship",
+    "inputPerMillion": 8,
+    "outputPerMillion": 40,
+    "cachedInputPerMillion": 0.4,
+    "cacheWritePerMillion": 10,
+    "cacheReadPerMillion": 0.4,
+    "cacheStoragePerMillionPerHour": null,
+    "minCacheTokens": 1024,
+    "cachingSupported": true,
+    "batchInputPerMillion": 4.0,
+    "batchOutputPerMillion": 20.0,
+    "batchSupported": true,
+    "batchStacksWithCaching": false,
+    "contextWindow": 1050000,
+    "maxOutputTokens": 128000,
+    "taskTiers": {
+      "chat": "frontier",
+      "classification": "frontier",
+      "summarization": "frontier",
+      "code_generation": "frontier",
+      "rag_qa": "frontier",
+      "agentic": "frontier"
+    },
+    "sourceUrls": [
+      "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+      "https://developers.openai.com/api/docs/guides/prompt-caching"
+    ],
+    "dateVerified": "2026-12-20",
+    "pricingLimitations": "Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.",
+    "availabilityStatus": "ga",
+    "longContextThreshold": {
+      "aboveInputTokens": 272000,
+      "inputPerMillion": 16,
+      "outputPerMillion": 60.0,
+      "cachedInputPerMillion": 0.8,
+      "cacheWritePerMillion": 20,
+      "cacheReadPerMillion": 0.8,
+      "batchInputPerMillion": 8,
+      "batchOutputPerMillion": 30.0
+    },
+    "maxInputTokens": 922000
+  },
+  {
+    "id": "gpt-6.2-sol",
+    "displayName": "GPT-6.2 Sol",
+    "provider": "openai",
+    "providerName": "OpenAI",
+    "tierLabel": "Mid-tier",
+    "inputPerMillion": 2,
+    "outputPerMillion": 10,
+    "cachedInputPerMillion": 0.1,
+    "cacheWritePerMillion": 2.5,
+    "cacheReadPerMillion": 0.1,
+    "cacheStoragePerMillionPerHour": null,
+    "minCacheTokens": 1024,
+    "cachingSupported": true,
+    "batchInputPerMillion": 1.0,
+    "batchOutputPerMillion": 5.0,
+    "batchSupported": true,
+    "batchStacksWithCaching": false,
+    "contextWindow": 1050000,
+    "maxOutputTokens": 128000,
+    "taskTiers": {
+      "chat": "frontier",
+      "classification": "frontier",
+      "summarization": "frontier",
+      "code_generation": "balanced",
+      "rag_qa": "frontier",
+      "agentic": "balanced"
+    },
+    "sourceUrls": [
+      "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "https://developers.openai.com/api/docs/guides/prompt-caching"
+    ],
+    "dateVerified": "2026-12-20",
+    "pricingLimitations": "Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.",
+    "availabilityStatus": "ga",
+    "longContextThreshold": {
+      "aboveInputTokens": 272000,
+      "inputPerMillion": 4,
+      "outputPerMillion": 15.0,
+      "cachedInputPerMillion": 0.2,
+      "cacheWritePerMillion": 5.0,
+      "cacheReadPerMillion": 0.2,
+      "batchInputPerMillion": 2,
+      "batchOutputPerMillion": 7.5
+    },
+    "maxInputTokens": 922000
+  },
+  {
+    "id": "gpt-6.1-terra",
+    "displayName": "GPT-6.1 Terra",
+    "provider": "openai",
+    "providerName": "OpenAI",
+    "tierLabel": "Mid-tier",
+    "inputPerMillion": 1,
+    "outputPerMillion": 5,
+    "cachedInputPerMillion": 0.05,
+    "cacheWritePerMillion": 1.25,
+    "cacheReadPerMillion": 0.05,
+    "cacheStoragePerMillionPerHour": null,
+    "minCacheTokens": 1024,
+    "cachingSupported": true,
+    "batchInputPerMillion": 0.5,
+    "batchOutputPerMillion": 2.5,
+    "batchSupported": true,
+    "batchStacksWithCaching": false,
+    "contextWindow": 1050000,
+    "maxOutputTokens": 128000,
+    "taskTiers": {
+      "chat": "balanced",
+      "classification": "balanced",
+      "summarization": "balanced",
+      "code_generation": "balanced",
+      "rag_qa": "balanced",
+      "agentic": "balanced"
+    },
+    "sourceUrls": [
+      "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "https://developers.openai.com/api/docs/guides/prompt-caching"
+    ],
+    "dateVerified": "2026-12-20",
+    "pricingLimitations": "Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.",
+    "availabilityStatus": "ga",
+    "longContextThreshold": {
+      "aboveInputTokens": 272000,
+      "inputPerMillion": 2,
+      "outputPerMillion": 7.5,
+      "cachedInputPerMillion": 0.1,
+      "cacheWritePerMillion": 2.5,
+      "cacheReadPerMillion": 0.1,
+      "batchInputPerMillion": 1,
+      "batchOutputPerMillion": 3.75
+    },
+    "maxInputTokens": 922000
+  },
+  {
+    "id": "gpt-6-luna",
+    "displayName": "GPT-6 Luna",
+    "provider": "openai",
+    "providerName": "OpenAI",
+    "tierLabel": "Smallest",
+    "inputPerMillion": 0.1,
+    "outputPerMillion": 0.5,
+    "cachedInputPerMillion": 0.01,
+    "cacheWritePerMillion": 0.125,
+    "cacheReadPerMillion": 0.01,
+    "cacheStoragePerMillionPerHour": null,
+    "minCacheTokens": 1024,
+    "cachingSupported": true,
+    "batchInputPerMillion": 0.05,
+    "batchOutputPerMillion": 0.25,
+    "batchSupported": true,
+    "batchStacksWithCaching": false,
+    "contextWindow": 1050000,
+    "maxOutputTokens": 128000,
+    "taskTiers": {
+      "chat": "economy",
+      "classification": "balanced",
+      "summarization": "economy",
+      "code_generation": "economy",
+      "rag_qa": "economy",
+      "agentic": "economy"
+    },
+    "sourceUrls": [
+      "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "https://developers.openai.com/api/docs/guides/prompt-caching"
+    ],
+    "dateVerified": "2026-12-20",
+    "pricingLimitations": "Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.",
+    "availabilityStatus": "ga",
+    "longContextThreshold": {
+      "aboveInputTokens": 272000,
+      "inputPerMillion": 0.2,
+      "outputPerMillion": 0.75,
+      "cachedInputPerMillion": 0.02,
+      "cacheWritePerMillion": 0.25,
+      "cacheReadPerMillion": 0.02,
+      "batchInputPerMillion": 0.1,
+      "batchOutputPerMillion": 0.375
+    },
+    "maxInputTokens": 922000
+  },
+  {
+    "id": "gemini-3.8-flash",
+    "displayName": "Gemini 3.8 Flash",
+    "provider": "gemini",
+    "providerName": "Google Gemini",
+    "tierLabel": "Flagship",
+    "inputPerMillion": 1.5,
+    "outputPerMillion": 7.5,
+    "cachedInputPerMillion": 0.15,
+    "cacheWritePerMillion": null,
+    "cacheReadPerMillion": 0.15,
+    "cacheStoragePerMillionPerHour": null,
+    "minCacheTokens": 4096,
+    "cachingSupported": true,
+    "batchInputPerMillion": 0.75,
+    "batchOutputPerMillion": 3.75,
+    "batchSupported": true,
+    "batchStacksWithCaching": true,
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "taskTiers": {
+      "chat": "frontier",
+      "classification": "frontier",
+      "summarization": "frontier",
+      "code_generation": "frontier",
+      "rag_qa": "frontier",
+      "agentic": "balanced"
+    },
+    "sourceUrls": [
+      "https://aistudio.google.com/docs/models/gemini-3.8-flash",
+      "https://aistudio.google.com/docs/pricing#gemini-3.8-flash",
+      "https://aistudio.google.com/docs/caching"
+    ],
+    "dateVerified": "2026-12-20",
+    "pricingLimitations": "Conservative annual projection uses announced January 1, 2027 rates (December 2026 promotional rates are $0.75 input / $3.75 output). Output includes thinking tokens. Implicit cache hit pricing (no storage fees), 4096-token minimum; batch and implicit caching stack. Explicit storage caching is not modeled.",
+    "availabilityStatus": "ga"
+  },
+  {
+    "id": "gemini-3.6-flash",
+    "displayName": "Gemini 3.6 Flash",
+    "provider": "gemini",
+    "providerName": "Google Gemini",
+    "tierLabel": "Mid-tier",
+    "inputPerMillion": 1.5,
+    "outputPerMillion": 7.5,
+    "cachedInputPerMillion": 0.15,
+    "cacheWritePerMillion": null,
+    "cacheReadPerMillion": 0.15,
+    "cacheStoragePerMillionPerHour": null,
+    "minCacheTokens": 4096,
+    "cachingSupported": true,
+    "batchInputPerMillion": 0.75,
+    "batchOutputPerMillion": 3.75,
+    "batchSupported": true,
+    "batchStacksWithCaching": true,
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "taskTiers": {
+      "chat": "balanced",
+      "classification": "frontier",
+      "summarization": "balanced",
+      "code_generation": "balanced",
+      "rag_qa": "balanced",
+      "agentic": "balanced"
+    },
+    "sourceUrls": [
+      "https://aistudio.google.com/docs/models/gemini-3.6-flash",
+      "https://aistudio.google.com/docs/pricing#gemini-3.6-flash",
+      "https://aistudio.google.com/docs/caching"
+    ],
+    "dateVerified": "2026-12-20",
+    "pricingLimitations": "Conservative annual projection uses announced January 1, 2027 rates (December 2026 promotional rates are $0.75 input / $3.75 output). Output includes thinking tokens. Implicit cache hit pricing (no storage fees), 4096-token minimum; batch and implicit caching stack. Explicit storage caching is not modeled.",
+    "availabilityStatus": "ga"
+  },
+  {
+    "id": "gemini-3.5-flash-lite",
+    "displayName": "Gemini 3.5 Flash-Lite",
+    "provider": "gemini",
+    "providerName": "Google Gemini",
+    "tierLabel": "Smallest",
+    "inputPerMillion": 0.3,
+    "outputPerMillion": 2.5,
+    "cachedInputPerMillion": null,
+    "cacheWritePerMillion": null,
+    "cacheReadPerMillion": null,
+    "cacheStoragePerMillionPerHour": null,
+    "minCacheTokens": null,
+    "cachingSupported": false,
+    "batchInputPerMillion": 0.15,
+    "batchOutputPerMillion": 1.25,
+    "batchSupported": true,
+    "batchStacksWithCaching": false,
+    "contextWindow": 1048576,
+    "maxOutputTokens": 65536,
+    "taskTiers": {
+      "chat": "economy",
+      "classification": "balanced",
+      "summarization": "economy",
+      "code_generation": "economy",
+      "rag_qa": "economy",
+      "agentic": "economy"
+    },
+    "sourceUrls": [
+      "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
+      "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite"
+    ],
+    "dateVerified": "2026-12-20",
+    "pricingLimitations": "Output includes thinking tokens. Explicit caching not modeled for these new entries pending cache TTL verification; batch rates modeled.",
+    "availabilityStatus": "ga"
+  },
+
   // ===========================================================================
   // 1. OPENAI (7 models: GPT-5 flagship/mini/nano, GPT-4.1 flagship/mini/nano, GPT-4o legacy baseline)
   // ===========================================================================
@@ -94,8 +394,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     ],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Internal reasoning tokens are billed at the $10.00/1M output rate; automatic caching requires >=1,024 prefix tokens.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Internal reasoning tokens are billed at the $10.00/1M output rate; automatic caching requires >=1,024 prefix tokens.",
+    availabilityStatus: "legacy_supported",
   },
   {
     id: "gpt-4.1",
@@ -128,8 +428,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://openai.com/api/pricing/"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Automatic prompt caching requires >=1,024 prefix tokens in 128-token increments; batch discount does not stack with cached input.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Automatic prompt caching requires >=1,024 prefix tokens in 128-token increments; batch discount does not stack with cached input.",
+    availabilityStatus: "legacy_supported",
   },
   {
     id: "gpt-4o",
@@ -162,7 +462,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://openai.com/api/pricing/"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Previous-generation GPT-4-class flagship; superseded on price-performance by GPT-5 and GPT-4.1.",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Previous-generation GPT-4-class flagship; superseded on price-performance by GPT-5 and GPT-4.1.",
     availabilityStatus: "legacy_supported",
   },
   {
@@ -196,8 +496,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://openai.com/api/pricing/"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Reasoning tokens bill at $2.00/1M output; caching activates at >=1,024 tokens.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Reasoning tokens bill at $2.00/1M output; caching activates at >=1,024 tokens.",
+    availabilityStatus: "legacy_supported",
   },
   {
     id: "gpt-4.1-mini",
@@ -230,8 +530,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://openai.com/api/pricing/"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "1M context window; caching requires >=1,024 prefix tokens.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. 1M context window; caching requires >=1,024 prefix tokens.",
+    availabilityStatus: "legacy_supported",
   },
   {
     id: "gpt-5-nano",
@@ -264,8 +564,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://openai.com/api/pricing/"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Best suited for structured classification, routing, and short extractions rather than deep reasoning.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Best suited for structured classification, routing, and short extractions rather than deep reasoning.",
+    availabilityStatus: "legacy_supported",
   },
   {
     id: "gpt-4.1-nano",
@@ -298,8 +598,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://openai.com/api/pricing/"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Economy-tier model; evaluate on multi-step or nuanced generation before migrating.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Economy-tier model; evaluate on multi-step or nuanced generation before migrating.",
+    availabilityStatus: "legacy_supported",
   },
 
   // ===========================================================================
@@ -469,8 +769,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://ai.google.dev/gemini-api/docs/pricing"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Prompts >200K tokens double input to $2.50 and raise output to $15.00/1M; explicit context caching incurs $1.00/1M tokens/hour storage.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Prompts >200K tokens double input to $2.50 and raise output to $15.00/1M; explicit context caching incurs $1.00/1M tokens/hour storage.",
+    availabilityStatus: "legacy_supported",
   },
   {
     id: "gemini-2.5-flash",
@@ -503,8 +803,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://ai.google.dev/gemini-api/docs/pricing"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Explicit context caching requires >=4,096 tokens and $1.00/1M/hour storage; audio inputs carry higher rates.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Explicit context caching requires >=4,096 tokens and $1.00/1M/hour storage; audio inputs carry higher rates.",
+    availabilityStatus: "legacy_supported",
   },
   {
     id: "gemini-2.5-flash-lite",
@@ -537,8 +837,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://ai.google.dev/gemini-api/docs/pricing"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Prompt caching savings are conservatively excluded because explicit caching pricing is not verified for Flash-Lite.",
-    availabilityStatus: "ga",
+      "Historical baseline only; availability and quoted rates are not guaranteed for new projects. Prompt caching savings are conservatively excluded because explicit caching pricing is not verified for Flash-Lite.",
+    availabilityStatus: "legacy_supported",
   },
 
   // ===========================================================================
@@ -761,16 +1061,16 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     provider: "groq",
     providerName: "Groq",
     tierLabel: "Flagship",
-    inputPerMillion: 0.15,
-    outputPerMillion: 0.6,
-    cachedInputPerMillion: 0.075,
+    inputPerMillion: 0.33,
+    outputPerMillion: 0.71,
+    cachedInputPerMillion: 0.17,
     cacheWritePerMillion: null,
-    cacheReadPerMillion: 0.075,
+    cacheReadPerMillion: 0.17,
     cacheStoragePerMillionPerHour: null,
     minCacheTokens: 1024,
     cachingSupported: true,
-    batchInputPerMillion: 0.075,
-    batchOutputPerMillion: 0.3,
+    batchInputPerMillion: 0.165,
+    batchOutputPerMillion: 0.355,
     batchSupported: true,
     batchStacksWithCaching: false,
     contextWindow: 131072,
@@ -783,8 +1083,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
       rag_qa: "balanced",
       agentic: "balanced",
     },
-    sourceUrls: ["https://groq.com/pricing"],
-    dateVerified: PRICING_VERIFIED_DATE,
+    sourceUrls: ["https://console.groq.com/docs/model/openai/gpt-oss-120b", "https://console.groq.com/docs/batch"],
+    dateVerified: "2026-12-20",
     pricingLimitations:
       "Batch API (50% off) does not stack with prompt caching on Groq; 128K context ceiling.",
     availabilityStatus: "ga",
@@ -820,7 +1120,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://groq.com/pricing"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Self-serve availability transitioned to enterprise gating for new accounts; no prompt caching; 128K context.",
+      "Historical illustrative rates only; enterprise contract required. Not a recommendation target. Self-serve availability transitioned to enterprise gating for new accounts; no prompt caching; 128K context.",
     availabilityStatus: "enterprise_gated",
   },
   {
@@ -829,16 +1129,16 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     provider: "groq",
     providerName: "Groq",
     tierLabel: "Mid-tier",
-    inputPerMillion: 0.075,
-    outputPerMillion: 0.3,
-    cachedInputPerMillion: 0.0375,
+    inputPerMillion: 0.17,
+    outputPerMillion: 0.36,
+    cachedInputPerMillion: 0.09,
     cacheWritePerMillion: null,
-    cacheReadPerMillion: 0.0375,
+    cacheReadPerMillion: 0.09,
     cacheStoragePerMillionPerHour: null,
     minCacheTokens: 1024,
     cachingSupported: true,
-    batchInputPerMillion: 0.0375,
-    batchOutputPerMillion: 0.15,
+    batchInputPerMillion: 0.085,
+    batchOutputPerMillion: 0.18,
     batchSupported: true,
     batchStacksWithCaching: false,
     contextWindow: 131072,
@@ -851,8 +1151,8 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
       rag_qa: "economy",
       agentic: "economy",
     },
-    sourceUrls: ["https://groq.com/pricing"],
-    dateVerified: PRICING_VERIFIED_DATE,
+    sourceUrls: ["https://console.groq.com/docs/model/openai/gpt-oss-20b", "https://console.groq.com/docs/batch"],
+    dateVerified: "2026-12-20",
     pricingLimitations:
       "Batch discount does not stack with prompt caching on Groq; 128K context ceiling.",
     availabilityStatus: "ga",
@@ -888,7 +1188,7 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     sourceUrls: ["https://groq.com/pricing"],
     dateVerified: PRICING_VERIFIED_DATE,
     pricingLimitations:
-      "Enterprise-gated for new self-serve accounts on Groq; best limited to simple classification/extraction.",
+      "Historical illustrative rates only; enterprise contract required. Not a recommendation target. Enterprise-gated for new self-serve accounts on Groq; best limited to simple classification/extraction.",
     availabilityStatus: "enterprise_gated",
   },
 ];
@@ -902,7 +1202,9 @@ export function getModelById(modelId: string): ModelCatalogEntry | undefined {
 }
 
 export function getModelsByProvider(provider: ProviderId): ModelCatalogEntry[] {
-  return MODEL_CATALOG.filter((m) => m.provider === provider);
+  return MODEL_CATALOG.filter((m) => m.provider === provider).sort(
+    (a, b) => Number(b.availabilityStatus === "ga") - Number(a.availabilityStatus === "ga"),
+  );
 }
 
 export function getAllProviderIds(): ProviderId[] {

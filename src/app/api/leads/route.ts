@@ -18,7 +18,11 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Payload exceeds maximum allowed size." }, { status: 413 });
+    }
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON request body." },
@@ -50,8 +54,12 @@ export async function POST(request: Request) {
     headers: request.headers,
     windowSeconds: 60,
     maxRequests: 3,
-    failClosedWhenUnavailable: false,
+    failClosedWhenUnavailable: true,
   });
+
+  if (rateCheck.unavailable) {
+    return NextResponse.json({ error: "Persistent rate limiting is unavailable. Please try again later." }, { status: 503 });
+  }
 
   if (!rateCheck.allowed) {
     return NextResponse.json(
@@ -125,6 +133,6 @@ export async function POST(request: Request) {
     reportUrl,
     message: emailResult.sent
       ? `Report saved and emailed to ${email}.`
-      : `Report saved, but email could not be sent: ${emailResult.error}`,
+      : "Report saved, but email delivery is currently unavailable.",
   });
 }

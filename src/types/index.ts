@@ -69,6 +69,7 @@ export interface ModelCatalogEntry {
   /** Optional long-context threshold pricing override */
   longContextThreshold?: PricingThresholdTier;
   contextWindow: number;
+  maxInputTokens?: number;
   maxOutputTokens: number;
   taskTiers: Record<TaskType, ModelQualityTier>;
   sourceUrls: string[];
