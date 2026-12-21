@@ -7,16 +7,18 @@ TokenTrim is an episodic, high-intent engineering tool—most teams audit their 
 **Qualified Monthly Reports Shared or Saved (`QMRS`)** — defined as the weekly/monthly count of unique analyses with **>= \$250/month in identified savings** where the user either **saves the report by email** or **generates a shareable `/report/[id]` link**.
 
 **Why this metric:**
-- It filters out empty/toy test runs (`< \$250/mo` spend) and requires two concrete user value signals: the user trusted the calculation enough to persist it, and either captured a Meterline lead (`leads`) or triggered the viral sharing loop (`reports`).
+- It filters out empty/toy test runs (`< \$250/mo` identified savings) and requires a concrete user value signal: the user trusted the calculation enough to save or share it. Either action may lead to a Meterline inquiry or a referral.
 - It aligns product quality directly with Meterline's revenue pipeline without optimizing for premature email gating.
 
 ## 2. Three Input Metrics Driving the North Star
 
 1. **Optimizer Completion Rate (`% of /optimizer sessions reaching /results`):** Measures whether plain-English AI intake + manual validation friction is low enough for engineers to finish entering workloads.
 2. **AI-to-Manual Review Confirmation Rate (`% of /api/intake calls applied to form`):** Measures extraction accuracy and prompt quality; if users discard AI drafts instead of applying them, intake prompts or alias mappings need work.
-3. **High-Savings CTA Conversion Rate (`% of >= \$1,000/mo reports clicking "Book Meterline capacity call" or submitting work email`):** Measures whether engineering leads trust the optimization breakdown enough to engage Meterline.
+3. **High-Savings CTA Conversion Rate (`% of > \$1,000/mo reports clicking "Book Meterline capacity call" or submitting work email`):** Measures whether engineering leads trust the optimization breakdown enough to engage Meterline.
 
 ## 3. Initial Instrumentation Plan
+
+Proposed instrumentation only; this document does not claim a deployed analytics pipeline or measured conversion rates. Deduplicate completed analysis sessions using privacy-safe identifiers.
 
 Instrument first using lightweight, privacy-safe server events and database timestamps (no invasive session replay or raw prompt logging):
 - Log server-side counts on `POST /api/intake` (success vs fallback reason), `POST /api/reports` (tier bucket: `low_savings`, `standard`, `high_savings`), and `POST /api/leads` (conversion by spend band).

@@ -1,43 +1,47 @@
 # Retrospective
 
-> **Developer Review Required:** Drafts for Sections 1, 2, 3, and 4 reflect technical events from the build so far. Please expand/personalize them with your own voice, add live prompt test failures in Section 3 once tested against your `GROQ_API_KEY`, and complete Section 5 with your honest personal self-ratings before submission. Each final section must be **150–400 words**.
+Retrospective draft written from the implementation and observed test results. The self-assessment is proposed for my review before submission; it is not an external evaluation.
 
-## 1. The Hardest Bug Encountered, Diagnosis, and Solution
+## 1. The hardest bug I hit, and how I found it
 
-During Phase 8 lint verification, `eslint` (`eslint-config-next@16.5.3` with React Compiler rules enabled) flagged a hard error in `src/components/results/results-client-view.tsx` (`react-hooks/set-state-in-effect`) and a compiler bailout warning in `src/components/workloads/workload-form.tsx` (`react-hooks/incompatible-library`). Because `/results` reads saved workload configurations from browser `localStorage`, our initial implementation initialized state as `null` on SSR and then called `setWorkloads(stored); setReady(true);` inside a `useEffect` on mount to prevent Next.js hydration mismatches. React 19's compiler lint rule flagged synchronous `setState` inside `useEffect` as an anti-pattern that triggers double-pass cascading renders. In parallel, `form.watch("workloads")` from React Hook Form returned an unmemoizable function reference.
+The most difficult integration issue was the AI intake endpoint repeatedly returning HTTP 502. At first I suspected that the Groq API key was invalid or the Supabase budget guard was preventing execution. Checking the Groq models endpoint returned HTTP 200, which indicated that the supplied key could reach that endpoint. However, the configured `llama-3.3-70b-versatile` was not among the models available to my account. This distinction was important: an authenticated request can still fail when a specific model is unavailable.
 
-To diagnose and fix both without disabling ESLint rules, we replaced the mount-effect `setReady` pattern with React's native `useSyncExternalStore` hook (`() => true` on client, `() => false` on server) and derived `workloads` via `useMemo` when `isClient` becomes `true`. On the optimizer form, we replaced `form.watch("workloads")` with React Hook Form's compiler-safe `useWatch({ control: form.control, name: "workloads" })`. Re-running `npm run lint` passed with zero errors and zero warnings while preserving clean SSR hydration.
+I switched to a supported GPT-OSS model and obtained extraction results. After subsequent changes, Groq returned a 400 during an intake call, while my application continued returning a generic 502. I inspected the sanitized server-side error information and adjusted the request parameters to the working configuration, including temperature 0.1 and low reasoning effort. I did not have a detailed provider error code, so I cannot confidently isolate the exact original rejected parameter. The sample then extracted successfully.
 
-*(Expand with any additional bugs encountered during live Supabase/Groq/Vercel integration to reach 150–400 words.)*
+I also encountered a separate report-saving failure in Supabase. Applying the server-role table access migration resolved that problem, and I manually verified that the generated share URL worked. These issues taught me to investigate each boundary separately: availability, request format, database permissions, and user-facing fallback. Successful compilation alone was not sufficient evidence of working external integrations.
 
-## 2. A Decision Reversed During Development and Why
+## 2. A decision I reversed and what changed my mind
 
-Initially, we considered passing raw `localStorage` report totals or client-computed `AggregatedOptimizationReport` objects directly to `POST /api/reports` when creating a shareable `/report/[id]` link, reasoning that it would avoid duplicating the calculation on the server. However, while designing the public report trust boundary and database layer, we realized two problems with trusting client-submitted calculations: (1) any caller could POST fabricated savings numbers to generate misleading public OG cards under TokenTrim's domain, and (2) stale or corrupted browser state could persist mismatched `leverBreakdown` totals that failed our `sum(levers) === current - optimized` invariant.
+The first version treated models in the catalog as candidates based on pricing and task-specific quality tiers. This produced impressive savings on the example workload, but the review exposed a product credibility problem: a cheap alternative is not useful if the intended customer cannot access it. In the original results, a Groq-hosted Llama model that could be enterprise-gated was recommended for classification, even though ordinary self-serve availability was uncertain. At the same time, the sample used older GPT-4o pricing as its baseline.
 
-We reversed that decision and kept `src/lib/engine/` strictly pure TypeScript so both client UI (`/results`) and server route handlers (`POST /api/reports`) execute the exact same `optimizeWorkloads()` function. Now `POST /api/reports` accepts only validated `WorkloadInput[]`, sanitizes labels via `sanitizeWorkloadsForPublicReport()`, and recalculates every number server-side before writing to Supabase. This ensures public reports and transactional emails can never display forged or out-of-sync figures.
+The revised approach distinguishes models that are generally available for recommendations from older, historical or restricted models. Existing workloads may still use a historical baseline for estimated comparison, but the recommendation filter must not silently select a non-GA target. Long-context limits and the intended task quality tier are also checked before estimating savings.
 
-*(Expand with final deployment/product observations to reach 150–400 words.)*
+This reduced the apparent savings on the example: the earlier optimized estimate was $49.80 per month, while the later corrected report showed $54.00 per month on a $1,600 baseline. The revised figure was more conservative. It reminded me that the goal is not to maximize the number on the results page; the goal is to give the user a plausible decision to validate against actual access, contracts and quality evaluations. The catalog remains a snapshot rather than a guarantee of future pricing or model performance.
 
-## 3. Intake Prompt Evolution (Failed Input & Fix)
+## 3. How the intake prompt evolved
 
-*(Pending live `GROQ_API_KEY` testing: run at least 5 real messy plain-English inputs against `/api/intake` once your Groq key is configured, record an actual failed/unexpected input and how you updated `src/lib/ai/prompts.ts` or `src/schemas/intake.ts` to fix it, and update both `PROMPTS.md` and this section to 150–400 words.)*
+The first live example included the text: “We use OpenAI for a customer support chatbot with 100,000 requests per month, 2,000 input tokens and 500 output tokens per request. About 40% of input tokens are repeated system prompts.” The extraction got the request volume and token counts right, but displayed a repeated-prefix value of 55%. Its own note still mentioned 40%. That was a specific contradiction rather than a subjective quality concern: an explicit numerical input had been replaced by a default heuristic.
 
-**Current Design Baseline:** In `src/lib/ai/prompts.ts`, early schema design uncovered that an LLM parsing `"GPT-4-class"` or `"Llama 70B"` without explicit catalog IDs would invent aliases like `"gpt-4-turbo"` or `"llama3-70b"` that fail `getModelById()` lookup. We added an explicit `ALLOWED PROVIDER AND MODEL IDENTIFIERS` table plus `COMMON ALIAS MAPPING RULES` directly into `INTAKE_SYSTEM_PROMPT` and paired it with strict Zod `superRefine` validation checking both `modelId` existence and `model.provider === data.provider`.
+The prompt was revised to state that explicitly supplied values always override heuristic defaults, including an example where a stated 40% repeated prefix must stay 40%. Unknown values must be marked uncertain, and inferred values should not be presented as directly provided. Catalog-constrained model identifiers and Zod validation remain necessary because a plausible-looking model name may not exist or may belong to a different provider.
 
-## 4. AI Coding Tools Used, Responsibilities, Limitations & Caught Mistake
+A second failure during retesting was a Groq HTTP 400, which required request configuration changes before the revised extraction could run. After the repair, I manually confirmed that the sample produced usable results. I have not recorded a comprehensive extraction accuracy benchmark across diverse prompts; that is a remaining improvement. The important design decision is that even a structurally valid AI response is a draft, not a source of truth, and the user can review and correct the fields before calculation.
 
-**Tools Used:** Antigravity AI coding assistant (Gemini Hydrogen) was used for initial scaffolding, TypeScript interface design, deterministic engine implementation, Tailwind UI components, and Vitest test authoring, while official provider pricing pages were verified via live web search (`search_web`) prior to writing `src/data/models.ts`.
+## 4. How I used AI coding tools, and what I did not trust blindly
 
-**What Was Not Trusted Blindly:** Pricing figures, cache thresholds, and peer-dependency compatibility were never accepted from memory. Specifically, when checking `npm view` for latest packages, `typescript` resolved to `7.1.2`, which would have broken `eslint-config-next@16.5.3` (`peerDependencies: typescript >=4.8.4 <6.1.0`). Checking peer dependencies before writing `package.json` caught that incompatibility upfront and pinned `typescript` to `^5.9.3`. Similarly, every lever calculation in `src/lib/engine/` was verified with explicit hand-calculated assertions in `tests/cost-engine.test.ts`.
+I used Antigravity to generate the first version of the application based on a master prompt containing the assignment's requirements, intended stack, documentation and constraints. This helped establish the Next.js structure, frontend, TypeScript engine, tests and supporting documentation quickly. When the Antigravity model quota was exhausted, I continued using ChatGPT as a debugging and code-review guide, applying the changes manually and testing the application on my local machine.
 
-*(Personalize with your own review notes and any additional manual catches during Days 2–6 to reach 150–400 words.)*
+I did not treat the generated application or its documentation as proof of correctness. The first extraction output showed the 40% versus 55% contradiction, which was visible only by comparing the displayed output with the input. During review, the assistant also identified issues in model recommendation eligibility and Groq rates; I applied the corrections and tested the resulting report. The original generated code also failed during real Groq and Supabase integration, requiring changes rather than simple regeneration.
 
-## 5. Self-Rating (1–10) with Reasoning
+I ran the actual local checks: 29 automated tests passed, TypeScript reported no errors, ESLint completed successfully, and the production build succeeded. I separately tested sharing, report email and price-alert signup. I learned that AI tools are most helpful when paired with observable evidence and narrow debugging tasks. I still need a broader live evaluation and deployment verification, and I cannot claim that passing unit tests proves every pricing assumption correct.
 
-*(Developer to complete honestly after finishing the 6-day build; each rating requires one genuine sentence of reasoning, 150–400 words total):*
+## 5. Self-rating (1–10)
 
-- **Discipline:** [X/10] — [Pending developer reasoning]
-- **Code Quality:** [X/10] — [Pending developer reasoning]
-- **Design Sense:** [X/10] — [Pending developer reasoning]
-- **Problem-Solving:** [X/10] — [Pending developer reasoning]
-- **Product Thinking:** [X/10] — [Pending developer reasoning]
+These are draft self-ratings supported by the current state of the project, not scores awarded by the hiring team.
+
+- **Discipline: 5/10.** I completed a substantial implementation but did not start early enough to follow the expected five-day Git history, track daily effort, or complete real customer interviews. Meeting those process requirements would have made the work much stronger.
+- **Code quality: 8/10.** The deterministic TypeScript engine is separated from the AI parsing layer, runtime inputs are validated, and the 29-test suite, lint, typecheck and production build pass; further independent review and live monitoring are still necessary.
+- **Design sense: 7/10.** The interface prioritizes a no-login workflow, clear review states, financial summary cards, comparison tables and visualizations, but I have not yet gathered independent usability feedback or verified the production Lighthouse thresholds.
+- **Problem-solving: 8/10.** I investigated real Groq, extraction and Supabase integration failures, applied targeted corrections and validated the affected flows rather than stopping at a successful build.
+- **Product thinking: 6/10.** The tool has a clear engineering use case, transparent estimates and a relevant Meterline CTA, but the audience and conversion assumptions remain unvalidated because the required customer conversations were missed.
+
+My main improvement would be to schedule customer discovery and deployment much earlier, maintain a contemporaneous build log, and make smaller commits throughout the assignment window.

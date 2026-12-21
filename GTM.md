@@ -1,5 +1,7 @@
 # Go-To-Market Plan (GTM)
 
+> Proposed launch plan; targets and scenario are hypotheses, not measured results or customer interview findings.
+
 ## Target User & Trigger Moment
 
 **Exact Target User:** **VP of Engineering, Founding Engineer, or Staff ML/Platform Engineer** at a **Seed to Series B B2B SaaS company (10–80 employees)** running 2–5 customer-facing LLM features in production (e.g., support copilots, document extraction, ticket classification).
@@ -26,7 +28,7 @@ They do not want a sales demo yet—they need an engineering-credible breakdown 
 
 ## Unique Meterline Distribution Channel
 
-**Meterline Committed-Capacity "Bill Audit" Integration:** Because Meterline operates a routing gateway and sells discounted committed-use capacity, Meterline already sits in front of customer API traffic and sees *actual* request-level token distributions (prefix repetition, 24h latency tolerance, and model-by-task mix). Meterline can offer an opt-in **one-click CLI / Proxy Log Export** that reads 7 days of anonymized gateway metadata (never prompt payloads) and pre-populates a TokenTrim `/report/[id]` audit link automatically—turning existing Meterline prospects and trial gateway users into zero-friction referrals.
+**Meterline Committed-Capacity "Bill Audit" Integration:** Because Meterline operates a routing gateway and sells discounted committed-use capacity, Meterline already sits in front of customer API traffic and sees *actual* request-level token distributions (prefix repetition, 24h latency tolerance, and model-by-task mix). A future Meterline integration could offer an opt-in **one-click CLI / Proxy Log Export** that reads 7 days of anonymized gateway metadata (never prompt payloads) and pre-populates a TokenTrim `/report/[id]` audit link automatically—turning existing Meterline prospects and trial gateway users into zero-friction referrals.
 
 ## Week-1 Success Metrics
 

@@ -1,14 +1,14 @@
 # Landing Page Copy
 
-This document mirrors the live copy rendered on `/` (`src/app/page.tsx`) to guarantee alignment between product strategy and shipped UI.
+Final proposed copy for `/` (`src/app/page.tsx`). Apply the revised hero and privacy FAQ in the component before deployment to keep the UI and documentation aligned.
 
 ## Hero Section
 
-- **Hero Headline (8 words, <= 10 words):**
-  Cut LLM API spend without compromising output quality.
+- **Hero Headline (6 words, <= 10 words):**
+  Find savings across your LLM workloads.
 
-- **Hero Subheadline (21 words, <= 25 words):**
-  Describe your workloads in plain English. Get a verified, deterministic breakdown of model downgrades, caching, batching, and routing savings in seconds.
+- **Hero Subheadline (18 words, <= 25 words):**
+  Describe your workloads in plain English. Compare estimated model, caching, batch, and routing costs before switching production traffic.
 
 - **Primary CTA:**
   Optimize my costs
@@ -17,7 +17,7 @@ This document mirrors the live copy rendered on `/` (`src/app/page.tsx`) to guar
   Explore example report
 
 - **Trust Microcopy:**
-  No login required. Email is asked only if you choose to save or export your report.
+  No login required. Email is optional for report delivery or price-alert signup.
 
 ## Illustrative Social Proof & Example Block (Mocked / Illustrative)
 
@@ -28,7 +28,7 @@ This document mirrors the live copy rendered on `/` (`src/app/page.tsx`) to guar
 ## Frequently Asked Questions (5 Questions)
 
 1. **Is my data stored?**
-   Your workload form is saved only in your browser's localStorage while you work. Nothing is written to our database unless you click Share or Save Report by Email. Public report links strip emails, company names, and raw plain-English descriptions—only sanitized workload shapes, models, token volumes, and calculated savings are stored.
+   Your draft stays in browser storage. AI extraction sends your description to our server and Groq; usage and rate-limit metadata may be stored. Sharing creates a sanitized report with generic workload names, model IDs, token volumes and calculated savings. Raw descriptions and contact details are excluded from public reports. Report email and price-alert subscriptions store contact details separately. Avoid entering confidential data.
 
 2. **How accurate is this?**
    Every baseline and optimized figure is computed by deterministic TypeScript math against verified official provider rate cards (no LLM guesses financial numbers). Because actual savings depend on real prefix cache hit rates, latency tolerances, and your internal quality evals, treat these figures as engineering-grade estimates and validate recommended models on a golden prompt sample before switching production traffic.

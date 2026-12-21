@@ -1,6 +1,6 @@
 # Automated Tests
 
-All automated tests run via **Vitest** (`npm run test`) without requiring external API keys or network access. Total suite: **26 tests** across 3 files.
+All automated tests run via **Vitest** (`npm run test`) without requiring external API keys or network access. Total suite: **29 tests** across 3 files.
 
 ## How to Run
 
@@ -13,7 +13,7 @@ npm run test:watch  # Watch mode for local development
 
 ## Test Inventory
 
-### 1. `tests/cost-engine.test.ts` (13 tests)
+### 1. `tests/cost-engine.test.ts` (15 tests)
 
 | # | Test Name | Requirement Verified | Expected Behavior |
 |---|---|---|---|
@@ -27,29 +27,36 @@ npm run test:watch  # Watch mode for local development
 | 8 | `applies batch pricing only to batch-eligible fraction and skips unsupported providers (DeepSeek)` | Batch segmentation & unsupported batch | Splits 50% standard / 50% batch on fixture; skips DeepSeek batching. |
 | 9 | `prevents double-counting: lever breakdown sums strictly to totalSavings and batch+cache do not over-stack` | No double-counting invariant | Asserts `sum(leverBreakdown) === currentCost - optimizedCost` per workload and aggregate, `annual === 12 * monthly`, and OpenAI 100% batch does not stack caching. |
 | 10 | `calculates Meterline 20% committed-capacity savings separately on top of optimized spend` | Meterline 20% discount isolation | $1,000 optimized cost -> $200 incremental Meterline savings, $800 final. |
-| 11 | `honestly returns zero invented savings for an already-efficient workload` | Honest zero-savings & low CTA | `llama-3.1-8b-instant` with 0% prefix/batch yields $0 savings and `low_savings` CTA tier. |
+| 11 | `honestly returns zero invented savings for an already-efficient workload` | Honest zero-savings & low CTA | An already-efficient workload with 0% prefix/batch yields $0 savings and `low_savings` CTA tier. |
 | 12 | `routes easy requests in partial_routing when current model is preserved for hard turns` | Frontier downgrade + high CTA | High-volume GPT-4o frontier chat finds valid frontier optimization and triggers `high_savings` CTA. |
 | 13 | `covers all 6 providers and at least 18 verified models in the catalog` | Catalog completeness | Confirms >=6 providers and >=18 verified models. |
+| 14 | `excludes non-GA targets and enforces combined context limits` | Recommendation availability and combined context | Rejects non-GA targets and workloads whose input + output exceed the context window. |
+| 15 | `uses corrected Groq pricing and long-context GPT-6 rates` | Pricing regression | Asserts corrected GPT-OSS 20B and long-context catalog rates. |
 
 ### 2. `tests/catalog-and-validation.test.ts` (5 tests)
 
 | # | Test Name | Requirement Verified | Expected Behavior |
 |---|---|---|---|
-| 14 | `accepts valid structured AI intake JSON matching the catalog` | Valid AI schema | Accepts properly typed intake draft with `fieldSources`. |
-| 15 | `rejects AI output with invalid model identifiers or mismatched provider-model pairs` | Catalog grounding | Rejects unknown model `gpt-99-magic` and mismatched `anthropic` + `gpt-4o`. |
-| 16 | `rejects missing required fields in AI output and overly long descriptions` | Input & AI field bounds | Rejects incomplete AI object and descriptions >2,000 chars. |
-| 17 | `rejects negative, NaN, and out-of-range percentages in manual workload input` | Manual form validation | Rejects negative requests, >100% percentages, and `NaN`. |
-| 18 | `validates lead capture email and UUID report references` | Lead validation | Rejects malformed email and non-UUID `reportId`. |
+| 16 | `accepts valid structured AI intake JSON matching the catalog` | Valid AI schema | Accepts properly typed intake draft with `fieldSources`. |
+| 17 | `rejects AI output with invalid model identifiers or mismatched provider-model pairs` | Catalog grounding | Rejects unknown model `gpt-99-magic` and mismatched `anthropic` + `gpt-4o`. |
+| 18 | `rejects missing required fields in AI output and overly long descriptions` | Input & AI field bounds | Rejects incomplete AI object and descriptions >2,000 chars. |
+| 19 | `rejects negative, NaN, and out-of-range percentages in manual workload input` | Manual form validation | Rejects negative requests, >100% percentages, and `NaN`. |
+| 20 | `validates lead capture email and UUID report references` | Lead validation | Rejects malformed email and non-UUID `reportId`. |
 
-### 3. `tests/security-and-ai.test.ts` (8 tests)
+### 3. `tests/security-and-ai.test.ts` (9 tests)
 
 | # | Test Name | Requirement Verified | Expected Behavior |
 |---|---|---|---|
-| 19 | `parses and validates valid structured JSON from Groq` | End-to-end JSON intake parser | Valid JSON parses and validates cleanly. |
-| 20 | `rejects malformed JSON responses cleanly` | Malformed JSON fallback | Returns `invalid_json` error without throwing. |
-| 21 | `rejects AI JSON missing required fields or containing unknown model identifiers` | Schema rejection fallback | Returns `schema_validation_failed` cleanly. |
-| 22 | `falls back cleanly without throwing when Groq API key is missing` | AI disabled fallback | Returns `not_configured` error so manual mode stays active. |
-| 23 | `never permits configured daily budget above the $5.00 hard ceiling` | Hard $5/day cap | Clamps `LLM_DAILY_BUDGET_USD=99.00` to `5.0`. |
-| 24 | `fails closed when persistent budget store is unavailable` | Fail-closed budget safety | Returns `allowed: false` (`accounting_unavailable`) if DB store fails. |
-| 25 | `enforces atomic budget limit under concurrent reservation attempts` | Concurrent race protection | 10 parallel reservations against a 3-request cap allow exactly 3 and reject 7. |
-| 26 | `strips accidental emails and internal URLs from workload labels before saving public reports` | Public report privacy | Redacts email addresses and URLs from sanitized labels. |
+| 21 | `parses and validates valid structured JSON from Groq` | End-to-end JSON intake parser | Valid JSON parses and validates cleanly. |
+| 22 | `rejects malformed JSON responses cleanly` | Malformed JSON fallback | Returns `invalid_json` error without throwing. |
+| 23 | `rejects AI JSON missing required fields or containing unknown model identifiers` | Schema rejection fallback | Returns `schema_validation_failed` cleanly. |
+| 24 | `falls back cleanly without throwing when Groq API key is missing` | AI disabled fallback | Returns `not_configured` error so manual mode stays active. |
+| 25 | `never permits configured daily budget above the $5.00 hard ceiling` | Hard $5/day cap | Clamps `LLM_DAILY_BUDGET_USD=99.00` to `5.0`. |
+| 26 | `fails closed when persistent budget store is unavailable` | Fail-closed budget safety | Returns `allowed: false` (`accounting_unavailable`) if DB store fails. |
+| 27 | `enforces atomic budget limit under concurrent reservation attempts` | Concurrent race protection | 10 parallel reservations against a 3-request cap allow exactly 3 and reject 7. |
+| 28 | `removes caller-supplied workload names and IDs before saving public reports` | Public report privacy | Replaces untrusted names and IDs with generic values. |
+| 29 | `allowlists only priced Groq intake models and reserves the full prompt bound` | AI spend guard | Rejects unapproved models and checks the $0.028672 reservation. |
+
+## Local verification — December 20, 2026
+
+Developer terminal output: 3 files passed, 29 tests passed (15 engine, 5 validation, 9 security/AI); duration 3.38s. Typecheck, lint and production build also completed successfully. The live intake, share link, report email and price-alert signup were manually tested. Unit tests use fixtures, not a production vendor API or database concurrency test. CI and deployed smoke-test evidence remain pending.

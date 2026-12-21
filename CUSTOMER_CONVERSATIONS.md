@@ -1,55 +1,31 @@
 # Customer Conversations
 
-> **Status: PENDING GENUINE INTERVIEWS (Developer Action Required)**
-> Per assignment rules, all three conversations must be conducted **in person or live over a 10–15 minute call** with real people who pay for LLM APIs (developers, startup founders, or engineering leads). Do **not** submit with placeholder entries—replace each template below with your genuine notes (150–300 words per conversation).
+**Status as of December 20, 2026: Not completed (0 of 3).**
 
----
+No real customer interviews have been conducted for TokenTrim so far. The product's target audience, spend estimates and proposed go-to-market strategy are hypotheses, not validated findings. I have not invented names, spend figures, quotes, feedback, or claimed that a feature resulted from an interview. This is an unmet assignment requirement.
 
-## Interview Guide (10–15 Minutes)
+## Interview plan (not completed conversations)
 
-1. **Context (2 min):** What AI features are you running in production, roughly how much do you spend per month on LLM APIs, and which provider(s) do you use?
-2. **Pain & Awareness (4 min):** When was the last time you checked your LLM invoice line by line? Do you know which endpoint drives most of the cost?
-3. **Optimization Friction (4 min):** Have you tried prompt caching, batching, or swapping to a smaller model? What stopped you or broke when you tried?
-4. **Live Product Walkthrough (3 min):** Show TokenTrim (`/optimizer` and `/results`). What feels confusing, untrustworthy, or missing? Would you share `/report/[id]` with your team?
+Seek three developers, founders or engineering leads who actually pay for LLM API usage. Ask for a 10–15 minute conversation, and permission to document anonymized notes. Do not request API keys, proprietary prompts or confidential invoices.
 
----
+1. What LLM-powered features do you pay for, and what approximate monthly API spend band is comfortable to share?
+2. When did you last compare models or check token usage, and what made it difficult?
+3. How do you assess caching, batch jobs and quality trade-offs today?
+4. Show TokenTrim using a non-sensitive example. Which estimate or assumption do you distrust, and why?
+5. What would make you share this report or change your production setup? Would a capacity consultation be useful?
 
-## Conversation 1 — [PENDING: Name or Initials]
+## Notes template — repeat for each real conversation
 
-- **Role:** [Pending]
-- **Company Stage:** [Pending]
-- **Approximate Monthly LLM Spend:** [Pending]
-- **Direct Quotes (3+ required):**
-  1. "[Pending genuine quote]"
-  2. "[Pending genuine quote]"
-  3. "[Pending genuine quote]"
-- **Most Surprising Insight:** [Pending — 150–300 words total for this section once completed]
-- **Product Change Made Because of This Conversation:** [Pending]
+- Date, duration:
+- Name or initials (with permission):
+- Role:
+- Company stage:
+- Approximate monthly LLM spend:
+- Context and current workflow:
+- Direct quote 1:
+- Direct quote 2:
+- Direct quote 3:
+- Most surprising finding:
+- Concrete product change or decision resulting from the conversation:
 
----
-
-## Conversation 2 — [PENDING: Name or Initials]
-
-- **Role:** [Pending]
-- **Company Stage:** [Pending]
-- **Approximate Monthly LLM Spend:** [Pending]
-- **Direct Quotes (3+ required):**
-  1. "[Pending genuine quote]"
-  2. "[Pending genuine quote]"
-  3. "[Pending genuine quote]"
-- **Most Surprising Insight:** [Pending — 150–300 words total for this section once completed]
-- **Product Change Made Because of This Conversation:** [Pending]
-
----
-
-## Conversation 3 — [PENDING: Name or Initials]
-
-- **Role:** [Pending]
-- **Company Stage:** [Pending]
-- **Approximate Monthly LLM Spend:** [Pending]
-- **Direct Quotes (3+ required):**
-  1. "[Pending genuine quote]"
-  2. "[Pending genuine quote]"
-  3. "[Pending genuine quote]"
-- **Most Surprising Insight:** [Pending — 150–300 words total for this section once completed]
-- **Product Change Made Because of This Conversation:** [Pending]
+Write 150–300 words per actual conversation. Keep this status truthful if the interviews cannot be completed before submission.

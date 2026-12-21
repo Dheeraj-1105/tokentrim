@@ -1,52 +1,39 @@
-# Unit Economics (Meterline Lead-Generation Model)
+# Unit Economics — Meterline Lead Generation
 
-> **Transparency Note:** All financial figures below are **hypothetical business modeling assumptions** for Meterline (the fictional company created for this assignment), except where citing TokenTrim's verified Groq intake cost ceiling.
+All financial projections are hypotheses for the fictional Meterline business. No actual customer revenue, acquisition cohort or interviews validate these figures.
 
-## 1. Value of a Converted Meterline Customer
+## 1. Value of a converted customer
 
-Meterline sells committed-use LLM API capacity at a flat 20% discount below provider list prices, plus a managed intelligent routing gateway.
+Assume a qualified team has $5,000/month of eligible list-priced consumption **after** selecting its technical optimizations. Meterline sells capacity at a 20% discount, so the team pays $4,000/month for inference. Assume Meterline buys that capacity at a 32% wholesale discount ($3,400/month) and charges a separate $300/month managed-gateway fee.
 
-- **Target Customer Baseline Spend:** Teams hitting TokenTrim's high-savings CTA (`>$1,000/mo` potential savings) typically spend **\$5,000/month** gross on LLM APIs (**\$60,000/year**).
-- **Meterline Pricing & Take Rate (Assumed):** Meterline commits bulk capacity with upstream providers/inference hosts at ~32% wholesale discount and resells at a 20% discount to the customer (saving the customer \$12,000/yr while generating **15% gross margin on managed spend**, plus a **\$300/month** gateway platform fee).
-  - Annualized customer spend through Meterline: `\$60,000 * 0.80 = \$48,000/yr`
-  - Wholesale capacity margin (15% of \$48,000): `\$7,200/yr`
-  - Platform fee (`\$300 * 12`): `\$3,600/yr`
-  - **Gross Profit / ACV Contribution per Customer:** **\$10,800/year** (blended gross margin ~21% on \$51,600 total annual revenue).
-- **Assumed Net Revenue Retention / Lifetime:** Conservative **24-month average retention** (2.0 years) -> **Customer Lifetime Gross Profit (LTV) = \$21,600**.
+- Annual capacity billed: $4,000 × 12 = $48,000.
+- Annual upstream cost: $3,400 × 12 = $40,800.
+- Annual capacity gross profit: $7,200 (15% of capacity billed).
+- Annual platform fees: $3,600, assuming negligible marginal gateway costs for this simplified model.
+- Annual billings: $51,600; annual gross profit: $10,800 (approximately 21% gross margin).
+- With a hypothetical 24-month customer lifetime, gross-profit LTV = $21,600 before further support and overhead.
 
-## 2. Customer Acquisition Cost (CAC) by GTM Channel
+The capacity discount saves $12,000 annually before the assumed platform fee, or $8,400 net if the fee is charged. Actual eligible spend, contract terms, retention and cost of service must be validated.
 
-TokenTrim incurs near-zero marginal compute cost per visitor:
-- **Deterministic Calculator + Client Storage:** \$0.00/analysis.
-- **Groq Plain-English Intake:** Bounded at `<= \$0.003` worst-case per extraction (`< \$4.50/day` global cap).
-- **Infrastructure (Vercel Hobby/Pro + Supabase + Resend):** ~\$45/month fixed overhead.
+## 2. Acquisition cost by channel
 
-Channel CAC (attributing founder/engineering content hours at \$75/hr):
-1. **Show HN & Technical Write-ups (12 hrs -> 40 reports -> 1 customer):** Content cost \$900 + infra \$45 -> **CAC ≈ \$945**.
-2. **Dark-Social Shared `/report/[id]` Loop (0 marginal hours):** **CAC ≈ \$25** (hosting + transactional email cost only).
-3. **Meterline Proxy Log Audit Channel (existing gateway leads):** **CAC ≈ \$150** (onboarding script maintenance).
-- **Blended Target CAC:** **\$600–\$1,000** per paying customer (**LTV:CAC > 20:1**).
+The deterministic calculator runs without a paid model call. Infrastructure is assumed to cost $45/month; this is a planning estimate rather than a provider quote. AI intake has a conservative $0.028672 reservation per request and a $4.50 default UTC daily cap ($5 hard ceiling). Assume founder time costs $75/hour.
 
-## 3. Funnel Conversion Math & Break-Even
+- Show HN and technical write-ups/community posts: 12 hours plus $45 allocated costs = $945 for an assumed one customer.
+- Pricing teardown threads and professional-network posts: 8 hours plus $45 allocated costs = $645 for an assumed one customer.
+- Shared-report referral loop: 2 hours maintenance plus $25 allocated costs = $175 for an assumed one customer.
+- Meterline gateway audit integration (future, not implemented): 8 hours plus $150 allocated integration costs = $750 for an assumed one customer.
 
-Assume 1,000 qualified monthly visitors reach `/optimizer`:
-- **Visitor -> Completed Report (`/results`):** 35% -> **350 reports/mo**
-- **Report -> High-Savings (`>$1,000/mo`) Lead / Saved Email:** 12% -> **42 qualified leads/mo**
-- **Qualified Lead -> Booked Meterline Call:** 25% -> **10.5 calls/mo**
-- **Booked Call -> Paying Customer:** 20% -> **2.1 new customers/mo**
-- **Overall Report -> Paying Customer Rate:** `2.1 / 350 = 0.60%` (and `20% * 25% = 5.0%` from qualified high-savings lead to close).
+These are planning ratios, not observed CACs or additive monthly spending. Target blended CAC $600–$1,000; LTV:CAC = 21.6–36, which is optimistic and warrants real cohort measurement.
 
-**Break-Even Calculation:**
-- Fixed + AI budget ceiling (`\$45 infra + \$135 max Groq cap`): **\$180/month** (ignoring founder time) or **\$1,680/month** including 20 hours/mo of content/ops.
-- At **\$900/month** gross profit per customer (`\$10,800/yr`), **1 single converted customer covers 5+ months of direct tool costs** and **2 customers cover fully-loaded monthly GTM effort**.
+## 3. Funnel and break-even
 
-## 4. Path to \$1,000,000 ARR in 18 Months
+Assume 1,000 qualified visitors/month, 35% completing a report (350), 12% of reports becoming high-savings leads (42), 25% of qualified leads booking a call (10.5 expected), and 20% of calls closing (2.1 customers). Conversion from completed report to customer is 0.6%; qualified lead to customer is 5%.
 
-At **\$51,600 annual revenue** (\$48,000 committed spend + \$3,600 platform fee) — or **\$10,800 gross profit ACV** — let's check both top-line ARR and gross-profit ARR:
-- To reach **\$1,000,000 top-line ARR** at \$51,600/customer requires **20 active paying customers** (~1.1 net new customers/month over 18 months).
-- To reach **\$1,000,000 gross-profit ARR** at \$10,800/customer requires **93 active paying customers** (~5.2 net new customers/month).
+Direct monthly cost is up to $45 + $4.50 × 30 = $180 under the default cap; including 20 hours of content/operations brings the example to $1,680. One active customer provides $900 monthly gross profit, enough to cover five times one month's direct cost; two active customers cover the fully loaded monthly estimate. This ignores churn, cash collection timing, taxes and other commercial expenses.
 
-**What would have to be true for 93 customers (gross-profit target) in 18 months:**
-1. TokenTrim scales from 350 to **~900–1,000 completed reports/month** via SEO ("GPT-5 vs Claude Opus API cost calculator") and `/report/[id]` viral sharing.
-2. High-savings qualification holds at **>= 12%** and booked-call close rate improves from **20% to 25%** via automated Meterline gateway sandbox trials.
-3. Annual logo churn stays **<= 10%** as customer token volume expands organically.
+## 4. Path to $1M ARR in 18 months
+
+At $51,600 annual billings per active customer, 20 active customers imply $1.032M annualized billings. Actual recognized revenue depends on whether Meterline accounts for capacity as principal or agent. A more demanding net-value target of $1M annualized gross profit needs 93 active customers ($10,800 each); gross profit is not ARR.
+
+To approach 93 active customers in 18 months, assume 900–1,000 completed reports per month, 12% qualified leads, 25% booking and 25% closing. The resulting 0.75% report-to-customer conversion yields 6.75–7.5 new customers monthly at that steady state. Growth must ramp quickly enough to average at least 5.2 net additions/month, while annual logo churn remains below a hypothetical 10%. It will require validated conversion, reliable gateway contracts and consistent distribution. The funnel is a testable hypothesis, not evidence that the $1M target is achieved.

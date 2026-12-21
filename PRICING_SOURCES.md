@@ -1,68 +1,163 @@
 # Pricing Sources
 
-Every price in TokenTrim's deterministic cost engine (`src/data/models.ts`, catalog version `2026-12-19.v1`) traces directly to official provider pricing documentation verified on `2026-12-19`. Unsupported discounts or unverified cache rates are conservatively disabled rather than extrapolated.
+Catalog version `2026-12-20.v2`. USD per million text tokens. Source links and dates are per entry. GA = selected as generally available; legacy and enterprise entries are historical baseline estimates only, not current quotes or recommendation targets. The 19 December source dates come from the original catalog; 20 December entries were rechecked in this patch. Check prices before real migrations. Annual savings are a projection using snapshot rates, with announced January 2027 rates used for Gemini 3.8/3.6 Flash to be conservative.
 
 ## OpenAI
 
-- `gpt-5` (GPT-5): input $1.25 / output $10.00 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- Prompt caching (`gpt-5`): write $1.25 (automatic) / read $0.125 per 1M tokens (min 1,024 prefix tokens, 128-token increments) — https://openai.com/api/pricing/ — checked 2026-12-19
-- Batch API (`gpt-5`): input $0.625 / output $5.00 per 1M tokens (50% off; does not stack with prompt caching) — https://openai.com/api/pricing/ — checked 2026-12-19
-- `gpt-4.1` (GPT-4.1): input $2.00 / output $8.00 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- Prompt caching (`gpt-4.1`): read $0.50 per 1M tokens; Batch API: input $1.00 / output $4.00 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- `gpt-4o` (GPT-4o): input $2.50 / output $10.00 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- Prompt caching (`gpt-4o`): read $1.25 per 1M tokens; Batch API: input $1.25 / output $5.00 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- `gpt-5-mini` (GPT-5 mini): input $0.25 / output $2.00 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- Prompt caching (`gpt-5-mini`): read $0.03 per 1M tokens; Batch API: input $0.125 / output $1.00 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- `gpt-4.1-mini` (GPT-4.1 mini): input $0.40 / output $1.60 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- Prompt caching (`gpt-4.1-mini`): read $0.10 per 1M tokens; Batch API: input $0.20 / output $0.80 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- `gpt-5-nano` (GPT-5 nano): input $0.05 / output $0.40 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- Prompt caching (`gpt-5-nano`): read $0.01 per 1M tokens; Batch API: input $0.025 / output $0.20 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- `gpt-4.1-nano` (GPT-4.1 nano): input $0.10 / output $0.40 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
-- Prompt caching (`gpt-4.1-nano`): read $0.025 per 1M tokens; Batch API: input $0.05 / output $0.20 per 1M tokens — https://openai.com/api/pricing/ — checked 2026-12-19
+Current GPT-6 models: 1,024-token minimum cache prefix; 30-minute cache writes and 50% Batch pricing. Long context above 272K input has higher rates. Older models are historical baselines.
+
+- `gpt-6.3-astra` (GPT-6.3 Astra; recommendation eligible): input $8 / output $40 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.3-astra ; https://developers.openai.com/api/docs/guides/prompt-caching — catalog checked 2026-12-20
+  - Prompt caching: write $10 / read $0.4 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $4 / output $20 per 1M tokens; cache stacking not modeled.
+  - Above 272000 input tokens: input $16, output $60, cache write $20, cache read $0.8, batch input $8, batch output $30 per 1M.
+  - Limitations: Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.
+- `gpt-6.2-sol` (GPT-6.2 Sol; recommendation eligible): input $2 / output $10 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.2-sol ; https://developers.openai.com/api/docs/guides/prompt-caching — catalog checked 2026-12-20
+  - Prompt caching: write $2.5 / read $0.1 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $1 / output $5 per 1M tokens; cache stacking not modeled.
+  - Above 272000 input tokens: input $4, output $15, cache write $5, cache read $0.2, batch input $2, batch output $7.5 per 1M.
+  - Limitations: Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.
+- `gpt-6.1-terra` (GPT-6.1 Terra; recommendation eligible): input $1 / output $5 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6.1-terra ; https://developers.openai.com/api/docs/guides/prompt-caching — catalog checked 2026-12-20
+  - Prompt caching: write $1.25 / read $0.05 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.5 / output $2.5 per 1M tokens; cache stacking not modeled.
+  - Above 272000 input tokens: input $2, output $7.5, cache write $2.5, cache read $0.1, batch input $1, batch output $3.75 per 1M.
+  - Limitations: Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.
+- `gpt-6-luna` (GPT-6 Luna; recommendation eligible): input $0.1 / output $0.5 per 1M tokens — https://developers.openai.com/api/docs/models/gpt-6-luna ; https://developers.openai.com/api/docs/guides/prompt-caching — catalog checked 2026-12-20
+  - Prompt caching: write $0.125 / read $0.01 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.05 / output $0.25 per 1M tokens; cache stacking not modeled.
+  - Above 272000 input tokens: input $0.2, output $0.75, cache write $0.25, cache read $0.02, batch input $0.1, batch output $0.375 per 1M.
+  - Limitations: Standard text pricing; 30-minute cache writes; above 272K input tokens all rates change. Output includes reasoning tokens. Batch caching not stacked in this conservative estimate.
+- `gpt-5` (GPT-5; historical baseline only): input $1.25 / output $10 per 1M tokens — https://openai.com/api/pricing/ ; https://platform.openai.com/docs/pricing — original catalog date 2026-12-19
+  - Prompt caching: write $1.25 / read $0.125 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.625 / output $5 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Internal reasoning tokens are billed at the $10.00/1M output rate; automatic caching requires >=1,024 prefix tokens.
+- `gpt-4.1` (GPT-4.1; historical baseline only): input $2 / output $8 per 1M tokens — https://openai.com/api/pricing/ — original catalog date 2026-12-19
+  - Prompt caching: write $2 / read $0.5 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $1 / output $4 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Automatic prompt caching requires >=1,024 prefix tokens in 128-token increments; batch discount does not stack with cached input.
+- `gpt-4o` (GPT-4o; historical baseline only): input $2.5 / output $10 per 1M tokens — https://openai.com/api/pricing/ — original catalog date 2026-12-19
+  - Prompt caching: write $2.5 / read $1.25 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $1.25 / output $5 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Previous-generation GPT-4-class flagship; superseded on price-performance by GPT-5 and GPT-4.1.
+- `gpt-5-mini` (GPT-5 mini; historical baseline only): input $0.25 / output $2 per 1M tokens — https://openai.com/api/pricing/ — original catalog date 2026-12-19
+  - Prompt caching: write $0.25 / read $0.03 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.125 / output $1 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Reasoning tokens bill at $2.00/1M output; caching activates at >=1,024 tokens.
+- `gpt-4.1-mini` (GPT-4.1 mini; historical baseline only): input $0.4 / output $1.6 per 1M tokens — https://openai.com/api/pricing/ — original catalog date 2026-12-19
+  - Prompt caching: write $0.4 / read $0.1 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.2 / output $0.8 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. 1M context window; caching requires >=1,024 prefix tokens.
+- `gpt-5-nano` (GPT-5 nano; historical baseline only): input $0.05 / output $0.4 per 1M tokens — https://openai.com/api/pricing/ — original catalog date 2026-12-19
+  - Prompt caching: write $0.05 / read $0.01 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.025 / output $0.2 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Best suited for structured classification, routing, and short extractions rather than deep reasoning.
+- `gpt-4.1-nano` (GPT-4.1 nano; historical baseline only): input $0.1 / output $0.4 per 1M tokens — https://openai.com/api/pricing/ — original catalog date 2026-12-19
+  - Prompt caching: write $0.1 / read $0.025 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.05 / output $0.2 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Economy-tier model; evaluate on multi-step or nuanced generation before migrating.
 
 ## Anthropic
 
-- `claude-opus-5-5` (Claude Opus 5.5): input $4.00 / output $20.00 per 1M tokens — https://www.anthropic.com/pricing — checked 2026-12-19
-- Prompt caching (`claude-opus-5-5`): write $5.00 (5-min TTL, 1.25x) / read $0.20 (0.05x) per 1M tokens (min 1,024 tokens) — https://docs.anthropic.com/ — checked 2026-12-19
-- Batch API (`claude-opus-5-5`): input $2.00 / output $10.00 per 1M tokens (50% off; stacks with prompt caching) — https://www.anthropic.com/pricing — checked 2026-12-19
-- `claude-sonnet-5-5` (Claude Sonnet 5.5): input $2.00 / output $10.00 per 1M tokens — https://www.anthropic.com/pricing — checked 2026-12-19
-- Prompt caching (`claude-sonnet-5-5`): write $2.50 / read $0.10 per 1M tokens; Batch API: input $1.00 / output $5.00 per 1M tokens — https://docs.anthropic.com/ — checked 2026-12-19
-- `claude-haiku-5-5` (Claude Haiku 5.5, <=100K input tokens): input $0.10 / output $0.50 per 1M tokens — https://www.anthropic.com/pricing — checked 2026-12-19
-- `claude-haiku-5-5` (Claude Haiku 5.5, >100K input tokens threshold): input $0.50 / output $2.50 per 1M tokens — https://www.anthropic.com/pricing — checked 2026-12-19
-- Prompt caching (`claude-haiku-5-5`): write $0.125 (<=100K) / $0.625 (>100K), read $0.01 (<=100K) / $0.05 (>100K) per 1M tokens (min 4,096 tokens); Batch API: 50% off and stacks with caching — https://docs.anthropic.com/ — checked 2026-12-19
+Prompt caching charges 1.25x input on 5-min TTL writes and 0.05x–0.10x on reads. Message Batch API provides 50% off and stacks with caching.
+
+- `claude-opus-5-5` (Claude Opus 5.5; recommendation eligible): input $4 / output $20 per 1M tokens — https://www.anthropic.com/pricing ; https://docs.anthropic.com/ — catalog checked 2026-12-19
+  - Prompt caching: write $5 / read $0.2 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $2 / output $10 per 1M tokens; cache stacking modeled.
+  - Limitations: 5-min TTL cache writes cost 1.25x ($5.00/1M); US-only data residency incurs 1.1x multiplier.
+- `claude-sonnet-5-5` (Claude Sonnet 5.5; recommendation eligible): input $2 / output $10 per 1M tokens — https://www.anthropic.com/pricing ; https://docs.anthropic.com/ — catalog checked 2026-12-19
+  - Prompt caching: write $2.5 / read $0.1 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $1 / output $5 per 1M tokens; cache stacking modeled.
+  - Limitations: 5-min TTL cache writes cost 1.25x ($2.50/1M); Message Batch API stacks with caching for 50% off.
+- `claude-haiku-5-5` (Claude Haiku 5.5; recommendation eligible): input $0.1 / output $0.5 per 1M tokens — https://www.anthropic.com/pricing ; https://docs.anthropic.com/ — catalog checked 2026-12-19
+  - Prompt caching: write $0.125 / read $0.01 per 1M tokens; minimum 4096 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.05 / output $0.25 per 1M tokens; cache stacking modeled.
+  - Above 100000 input tokens: input $0.5, output $2.5, cache write $0.625, cache read $0.05, batch input $0.25, batch output $1.25 per 1M.
+  - Limitations: Prompts >100K input tokens increase 5x to $0.50/$2.50 per 1M; prompt caching requires >=4,096 tokens.
 
 ## Google Gemini
 
-- `gemini-2.5-pro` (Gemini 2.5 Pro, <=200K input tokens): input $1.25 / output $10.00 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
-- `gemini-2.5-pro` (Gemini 2.5 Pro, >200K input tokens threshold): input $2.50 / output $15.00 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
-- Context caching (`gemini-2.5-pro`): read $0.125 (<=200K) / $0.25 (>200K) per 1M tokens + $1.00 per 1M tokens/hour storage (min 4,096 tokens) — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
-- Batch API (`gemini-2.5-pro`): input $0.625 (<=200K) / $1.25 (>200K), output $5.00 (<=200K) / $7.50 (>200K) per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
-- `gemini-2.5-flash` (Gemini 2.5 Flash): input $0.30 / output $2.50 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
-- Context caching (`gemini-2.5-flash`): read $0.03 per 1M tokens + $1.00/1M/hour storage; Batch API: input $0.15 / output $1.25 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
-- `gemini-2.5-flash-lite` (Gemini 2.5 Flash-Lite): input $0.10 / output $0.40 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
-- Batch API (`gemini-2.5-flash-lite`): input $0.05 / output $0.20 per 1M tokens; prompt caching conservatively marked unsupported — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-19
+Gemini 2.5 access is limited to existing projects. Current Flash rates are modeled with the announced January 2027 rates where applicable, conservatively; Batch offers 50% off.
+
+- `gemini-3.8-flash` (Gemini 3.8 Flash; recommendation eligible): input $1.5 / output $7.5 per 1M tokens — https://aistudio.google.com/docs/models/gemini-3.8-flash ; https://aistudio.google.com/docs/pricing#gemini-3.8-flash ; https://aistudio.google.com/docs/caching — catalog checked 2026-12-20
+  - Prompt caching: write $1.5 / read $0.15 per 1M tokens; minimum 4096 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.75 / output $3.75 per 1M tokens; cache stacking modeled.
+  - Limitations: Conservative annual projection uses announced January 1, 2027 rates (December 2026 promotional rates are $0.75 input / $3.75 output). Output includes thinking tokens. Implicit cache hit pricing (no storage fees), 4096-token minimum; batch and implicit caching stack. Explicit storage caching is not modeled.
+- `gemini-3.6-flash` (Gemini 3.6 Flash; recommendation eligible): input $1.5 / output $7.5 per 1M tokens — https://aistudio.google.com/docs/models/gemini-3.6-flash ; https://aistudio.google.com/docs/pricing#gemini-3.6-flash ; https://aistudio.google.com/docs/caching — catalog checked 2026-12-20
+  - Prompt caching: write $1.5 / read $0.15 per 1M tokens; minimum 4096 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.75 / output $3.75 per 1M tokens; cache stacking modeled.
+  - Limitations: Conservative annual projection uses announced January 1, 2027 rates (December 2026 promotional rates are $0.75 input / $3.75 output). Output includes thinking tokens. Implicit cache hit pricing (no storage fees), 4096-token minimum; batch and implicit caching stack. Explicit storage caching is not modeled.
+- `gemini-3.5-flash-lite` (Gemini 3.5 Flash-Lite; recommendation eligible): input $0.3 / output $2.5 per 1M tokens — https://aistudio.google.com/docs/models/gemini-3.5-flash-lite ; https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite — catalog checked 2026-12-20
+  - Prompt caching: write not modeled / read not modeled per 1M tokens; minimum not modeled tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.15 / output $1.25 per 1M tokens; cache stacking not modeled.
+  - Limitations: Output includes thinking tokens. Explicit caching not modeled for these new entries pending cache TTL verification; batch rates modeled.
+- `gemini-2.5-pro` (Gemini 2.5 Pro; historical baseline only): input $1.25 / output $10 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — original catalog date 2026-12-19
+  - Prompt caching: write $1.25 / read $0.125 per 1M tokens; minimum 4096 tokens; storage $1 per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.625 / output $5 per 1M tokens; cache stacking not modeled.
+  - Above 200000 input tokens: input $2.5, output $15, cache write not modeled, cache read $0.25, batch input $1.25, batch output $7.5 per 1M.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Prompts >200K tokens double input to $2.50 and raise output to $15.00/1M; explicit context caching incurs $1.00/1M tokens/hour storage.
+- `gemini-2.5-flash` (Gemini 2.5 Flash; historical baseline only): input $0.3 / output $2.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — original catalog date 2026-12-19
+  - Prompt caching: write $0.3 / read $0.03 per 1M tokens; minimum 4096 tokens; storage $1 per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.15 / output $1.25 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Explicit context caching requires >=4,096 tokens and $1.00/1M/hour storage; audio inputs carry higher rates.
+- `gemini-2.5-flash-lite` (Gemini 2.5 Flash-Lite; historical baseline only): input $0.1 / output $0.4 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — original catalog date 2026-12-19
+  - Prompt caching: write not modeled / read not modeled per 1M tokens; minimum not modeled tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.05 / output $0.2 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical baseline only; availability and quoted rates are not guaranteed for new projects. Prompt caching savings are conservatively excluded because explicit caching pricing is not verified for Flash-Lite.
 
 ## Mistral AI
 
-- `mistral-large-4` (Mistral Large 4): input $0.70 / output $2.10 per 1M tokens — https://mistral.ai/pricing — checked 2026-12-19
-- Prompt caching (`mistral-large-4`): read $0.07 per 1M tokens; Batch API: input $0.35 / output $1.05 per 1M tokens — https://mistral.ai/pricing — checked 2026-12-19
-- `mistral-small-4` (Mistral Small 4): input $0.15 / output $0.60 per 1M tokens; Batch API: input $0.075 / output $0.30 per 1M tokens (caching conservatively disabled) — https://mistral.ai/pricing — checked 2026-12-19
-- `ministral-3-8b` (Ministral 3 8B): input $0.15 / output $0.15 per 1M tokens; Batch API: input $0.075 / output $0.075 per 1M tokens — https://mistral.ai/pricing — checked 2026-12-19
-- `ministral-3-3b` (Ministral 3 3B): input $0.10 / output $0.10 per 1M tokens; Batch API: input $0.05 / output $0.05 per 1M tokens — https://mistral.ai/pricing — checked 2026-12-19
-- Note: Mistral regional EU/US residency endpoints add a ~10% surcharge; global list prices are used here.
+Global endpoint list prices shown; regional EU/US residency endpoints carry a ~10% surcharge. Batch API offers 50% off.
+
+- `mistral-large-4` (Mistral Large 4; recommendation eligible): input $0.7 / output $2.1 per 1M tokens — https://mistral.ai/pricing — catalog checked 2026-12-19
+  - Prompt caching: write $0.7 / read $0.07 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.35 / output $1.05 per 1M tokens; cache stacking not modeled.
+  - Limitations: Global endpoint pricing shown; EU/US regional endpoints carry +10% surcharge.
+- `mistral-small-4` (Mistral Small 4; recommendation eligible): input $0.15 / output $0.6 per 1M tokens — https://mistral.ai/pricing — catalog checked 2026-12-19
+  - Prompt caching: write not modeled / read not modeled per 1M tokens; minimum not modeled tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.075 / output $0.3 per 1M tokens; cache stacking not modeled.
+  - Limitations: Cached input price not confirmed on official Small 4 row, so caching is conservatively disabled.
+- `ministral-3-8b` (Ministral 3 8B; recommendation eligible): input $0.15 / output $0.15 per 1M tokens — https://mistral.ai/pricing — catalog checked 2026-12-19
+  - Prompt caching: write not modeled / read not modeled per 1M tokens; minimum not modeled tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.075 / output $0.075 per 1M tokens; cache stacking not modeled.
+  - Limitations: No verified prompt caching; edge-class 8B model.
+- `ministral-3-3b` (Ministral 3 3B; recommendation eligible): input $0.1 / output $0.1 per 1M tokens — https://mistral.ai/pricing — catalog checked 2026-12-19
+  - Prompt caching: write not modeled / read not modeled per 1M tokens; minimum not modeled tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.05 / output $0.05 per 1M tokens; cache stacking not modeled.
+  - Limitations: 3B edge model; suitable only for simple classification/extraction under 'cheapest that works'.
 
 ## DeepSeek
 
-- `deepseek-v4-pro` (DeepSeek V4 Pro, conservative Peak UTC rates): input $1.32 / output $3.96 per 1M tokens (Off-Peak UTC: $0.66 / $1.98) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-19
-- Context caching (`deepseek-v4-pro`, automatic): cache hit $0.044 per 1M tokens Peak ($0.022 Off-Peak); no Batch API — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-19
-- `deepseek-flash` (DeepSeek V4.1 Flash, conservative Peak UTC rates): input $0.30 / output $1.20 per 1M tokens (Off-Peak UTC: $0.15 / $0.60) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-19
-- Context caching (`deepseek-flash`, automatic): cache hit $0.006 per 1M tokens Peak ($0.003 Off-Peak); no Batch API — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-19
-- Limitation: DeepSeek retired legacy `deepseek-chat` and `deepseek-reasoner` aliases and currently offers 2 active V4 models. Peak rates are modeled by default to avoid overstating savings.
+DeepSeek-V4 lineup uses 2 models (deepseek-v4-pro, deepseek-flash). Engine uses conservative Peak UTC rates; Off-Peak hours are 50% lower. No Batch API.
+
+- `deepseek-v4-pro` (DeepSeek V4 Pro; recommendation eligible): input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — catalog checked 2026-12-19
+  - Prompt caching: write $1.32 / read $0.044 per 1M tokens; minimum 64 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input not modeled / output not modeled per 1M tokens; cache stacking not modeled.
+  - Limitations: Conservative Peak UTC rates ($1.32/$3.96) used; Off-Peak UTC is 50% cheaper ($0.66/$1.98). No Batch API; DeepSeek has 2 active V4 models.
+- `deepseek-flash` (DeepSeek V4.1 Flash; recommendation eligible): input $0.3 / output $1.2 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — catalog checked 2026-12-19
+  - Prompt caching: write $0.3 / read $0.006 per 1M tokens; minimum 64 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input not modeled / output not modeled per 1M tokens; cache stacking not modeled.
+  - Limitations: Conservative Peak UTC rates ($0.30/$1.20) used; Off-Peak UTC is $0.15/$0.60. Automatic prefix caching only; no Batch API.
 
 ## Groq (Hosted Open-Weight)
 
-- `openai/gpt-oss-120b`: input $0.15 / output $0.60 per 1M tokens — https://groq.com/pricing — checked 2026-12-19
-- Prompt caching (`openai/gpt-oss-120b`): read $0.075 per 1M tokens; Batch API: input $0.075 / output $0.30 per 1M tokens (does not stack with caching) — https://groq.com/pricing — checked 2026-12-19
-- `llama-3.3-70b-versatile`: input $0.59 / output $0.79 per 1M tokens; Batch API: input $0.295 / output $0.395 per 1M tokens (enterprise-gated on self-serve) — https://groq.com/pricing — checked 2026-12-19
-- `openai/gpt-oss-20b`: input $0.075 / output $0.30 per 1M tokens; cached read $0.0375; Batch API: input $0.0375 / output $0.15 per 1M tokens — https://groq.com/pricing — checked 2026-12-19
-- `llama-3.1-8b-instant`: input $0.05 / output $0.08 per 1M tokens; Batch API: input $0.025 / output $0.04 per 1M tokens (enterprise-gated on self-serve) — https://groq.com/pricing — checked 2026-12-19
+High-throughput open-weight inference. Batch API offers 50% off and does not stack with caching. Meta Llama 3.1/3.3 are enterprise-gated for new self-serve tiers.
+
+- `openai/gpt-oss-120b` (GPT-OSS 120B (Groq); recommendation eligible): input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/model/openai/gpt-oss-120b ; https://console.groq.com/docs/batch — catalog checked 2026-12-20
+  - Prompt caching: no separate write rate modeled (uncached input $0.33); cached read $0.17 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.165 / output $0.355 per 1M tokens; cache stacking not modeled.
+  - Limitations: Batch API (50% off) does not stack with prompt caching on Groq; 128K context ceiling.
+- `llama-3.3-70b-versatile` (Llama 3.3 70B Versatile (Groq); historical baseline only): input $0.59 / output $0.79 per 1M tokens — https://groq.com/pricing — original catalog date 2026-12-19
+  - Prompt caching: write not modeled / read not modeled per 1M tokens; minimum not modeled tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.295 / output $0.395 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical illustrative rates only; enterprise contract required. Not a recommendation target. Self-serve availability transitioned to enterprise gating for new accounts; no prompt caching; 128K context.
+- `openai/gpt-oss-20b` (GPT-OSS 20B (Groq); recommendation eligible): input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/model/openai/gpt-oss-20b ; https://console.groq.com/docs/batch — catalog checked 2026-12-20
+  - Prompt caching: no separate write rate modeled (uncached input $0.17); cached read $0.09 per 1M tokens; minimum 1024 tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.085 / output $0.18 per 1M tokens; cache stacking not modeled.
+  - Limitations: Batch discount does not stack with prompt caching on Groq; 128K context ceiling.
+- `llama-3.1-8b-instant` (Llama 3.1 8B Instant (Groq); historical baseline only): input $0.05 / output $0.08 per 1M tokens — https://groq.com/pricing — original catalog date 2026-12-19
+  - Prompt caching: write not modeled / read not modeled per 1M tokens; minimum not modeled tokens; storage not modeled per 1M tokens/hour (null = not charged or not modeled).
+  - Batch: input $0.025 / output $0.04 per 1M tokens; cache stacking not modeled.
+  - Limitations: Historical illustrative rates only; enterprise contract required. Not a recommendation target. Enterprise-gated for new self-serve accounts on Groq; best limited to simple classification/extraction.
+
+## Catalog limitations
+
+DeepSeek publishes two current text API models; Groq publishes two self-serve general-purpose production text models. Contract-only Llama prices are historical, not verified live rates. We do not invent a third generally available model or misclassify speech/safety models as general purpose. See https://api-docs.deepseek.com/quick_start/pricing and https://console.groq.com/docs/models. New Gemini explicit cache storage is not modeled; implicit 3.8/3.6 cache rates are modeled.

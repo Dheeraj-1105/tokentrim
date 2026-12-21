@@ -9,7 +9,9 @@ TokenTrim assigns **task-specific quality tiers** (`Frontier`, `Balanced`, `Econ
 1. **Must stay frontier (`must_stay_frontier`)**: Only models rated `Frontier` for the selected task type (and matching context/output limits) are eligible.
 2. **Good enough is fine (`good_enough`)**: Models rated `Balanced` or `Frontier` for the task type are eligible.
 3. **Cheapest that works (`cheapest_that_works`)**: `Economy` models are eligible for `chat`, `classification`, `summarization`, and `rag_qa`. However, `code_generation` and `agentic` tasks enforce a minimum `Balanced` floor because tiny 3B–8B models suffer compounding syntax and tool-calling failures.
-4. **Hard Technical Filters**: Any model whose `contextWindow < avgInputTokens` or `maxOutputTokens < avgOutputTokens` is automatically excluded.
+4. **Hard Technical Filters**: Any model whose `contextWindow < avgInputTokens + avgOutputTokens` or `maxOutputTokens < avgOutputTokens` is automatically excluded.
+
+5. Only GA entries can be replacement or routing targets. Legacy/enterprise entries are retained solely for historical comparison; partial routing will not keep an unavailable baseline in production.
 
 ## Task-Specific Quality Tier Placements
 
@@ -36,8 +38,22 @@ TokenTrim assigns **task-specific quality tiers** (`Frontier`, `Balanced`, `Econ
 | **Llama 3.3 70B (Groq)** | Balanced | Frontier | Balanced | Balanced | Balanced | Economy | Proven 70B open-weight baseline; note self-serve enterprise gating on Groq for new accounts. |
 | **GPT-OSS 20B / Llama 3.1 8B** | Economy | Balanced (20B) / Economy (8B) | Economy | Economy | Economy | Economy | High-speed open-weight models best suited for intent routing, tagging, and lightweight extraction. |
 
+## Current additions (checked 2026-12-20)
+
+| Model | Chat | Classification | Summarization | Code Gen | RAG / Q&A | Agentic | Evidence / judgment |
+|---|---|---|---|---|---|---|---|
+| GPT-6.3 Astra | Frontier | Frontier | Frontier | Frontier | Frontier | Frontier | [Provider model documentation](https://developers.openai.com/api/docs/models/gpt-6.3-astra); directional estimate based on the model’s stated intended workloads and relative capability, not an independently measured score. |
+| GPT-6.2 Sol | Frontier | Frontier | Frontier | Balanced | Frontier | Balanced | [Provider model documentation](https://developers.openai.com/api/docs/models/gpt-6.2-sol); directional estimate based on the model’s stated intended workloads and relative capability, not an independently measured score. |
+| GPT-6.1 Terra | Balanced | Balanced | Balanced | Balanced | Balanced | Balanced | [Provider model documentation](https://developers.openai.com/api/docs/models/gpt-6.1-terra); directional estimate based on the model’s stated intended workloads and relative capability, not an independently measured score. |
+| GPT-6 Luna | Economy | Balanced | Economy | Economy | Economy | Economy | [Provider model documentation](https://developers.openai.com/api/docs/models/gpt-6-luna); directional estimate based on the model’s stated intended workloads and relative capability, not an independently measured score. |
+| Gemini 3.8 Flash | Frontier | Frontier | Frontier | Frontier | Frontier | Balanced | [Provider model documentation](https://aistudio.google.com/docs/models/gemini-3.8-flash); directional estimate based on the model’s stated intended workloads and relative capability, not an independently measured score. |
+| Gemini 3.6 Flash | Balanced | Frontier | Balanced | Balanced | Balanced | Balanced | [Provider model documentation](https://aistudio.google.com/docs/models/gemini-3.6-flash); directional estimate based on the model’s stated intended workloads and relative capability, not an independently measured score. |
+| Gemini 3.5 Flash-Lite | Economy | Balanced | Economy | Economy | Economy | Economy | [Provider model documentation](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite); directional estimate based on the model’s stated intended workloads and relative capability, not an independently measured score. |
+
+Historical GPT-4/5 and Gemini 2.5 rows above are retained to explain existing workload baselines, not to recommend unavailable APIs.
+
 ## Judgment Calls & Limitations
 
 1. **Cross-generational calibration:** Because providers release models on different cadences (e.g., GPT-5, Claude 5.5, Gemini 2.5, DeepSeek V4, Mistral Large 4), placements rely on public Artificial Analysis Intelligence Index trends (https://artificialanalysis.ai/) and SWE-bench software engineering evaluations (https://www.vals.ai/) rather than a single universal benchmark score.
-2. **Enterprise gating on Groq Llama models:** `llama-3.3-70b-versatile` and `llama-3.1-8b-instant` remain in the catalog for teams with existing or enterprise Groq contracts, with clear `enterprise_gated` notes in UI trade-offs.
+2. **Enterprise gating on Groq Llama models:** `llama-3.3-70b-versatile` and `llama-3.1-8b-instant` remain in the catalog for teams with existing or enterprise Groq contracts, with clear historical baseline labels; excluded from replacement/routing targets.
 3. **Conservative agentic floor:** Even under `cheapest_that_works`, `agentic` and `code_generation` exclude `Economy` models to prevent misleading recommendations that fail in multi-step tool execution.
