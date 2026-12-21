@@ -2,17 +2,42 @@
 
 **TokenTrim** (built for fictional company **Meterline**) helps developers, engineering leads, and startup founders audit their Large Language Model API spend and uncover concrete savings while making modeled quality constraints and trade-offs explicit. Users can describe workloads in plain English or enter parameters manually, inspect a deterministic breakdown across model downgrades, prompt caching, batch pricing, and intelligent routing, and share sanitized public savings reports.
 
-- **Live Deployment URL:** `[Pending Vercel deployment — add live URL after deploying]`
-- **Demo Video Link:** `[Pending — record 2–3 min walkthrough after deployment]`
+-## Live Demo
 
-## Screenshots
+- **Live Application:** https://tokentrim-two-tau.vercel.app/
+- **GitHub Repository:** https://github.com/Dheeraj-1105/tokentrim
 
-> `[Pending live deployment — capture 3+ screenshots of the deployed app into public/screenshots/ and link them here]`
->
-> - `public/screenshots/01-landing.png` — Landing page & illustrative preview
-> - `public/screenshots/02-optimizer.png` — Plain-English AI intake & multi-workload form
-> - `public/screenshots/03-results.png` — Results dashboard, lever chart & top-3 model comparison
+-## Screenshots
 
+### Landing Page
+![Landing Page](public/screenshots/01-landing.png)
+
+### Workload Configuration
+![Workload Configuration](public/screenshots/02-optimizer.png)
+
+### AI Extraction
+![AI Extraction](public/screenshots/03-ai-extraction.png)
+
+### Results Dashboard
+![Results Dashboard](public/screenshots/04-results.png)
+
+### Shareable Report
+![Shareable Report](public/screenshots/05-shared-report.png)
+
+
+## Lighthouse Audit
+
+Mobile audit conducted on December 21, 2026
+against the production landing page.
+
+| Category | Score |
+|---|---:|
+| Performance | 100/100 |
+| Accessibility | 100/100 |
+| Best Practices | 100/100 |
+| SEO | 100/100 |
+
+![Lighthouse Results](public/screenshots/lighthouse.webp.png)
 ---
 
 ## Key Features
